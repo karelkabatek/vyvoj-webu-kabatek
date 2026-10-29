@@ -18,8 +18,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3{line-height:1.02;letter-spacing:-.03em;font-weight:800}
 h2{font-size:clamp(2rem,5.5vw,4rem);margin-bottom:12px}
 a{color:inherit}
-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 5vw 12px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px)}
+.info-panel{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;justify-content:center;align-items:center;gap:10px;min-height:34px;padding:7px 5vw;background:var(--acc);color:#fff;font-size:.78rem;font-weight:600;letter-spacing:.02em;text-align:center}.info-panel a{text-decoration:underline;text-underline-offset:3px}.info-panel strong{font-weight:800}nav{position:fixed;top:34px;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px)}
 nav b{font-size:1.3rem;letter-spacing:-.04em}nav b i{color:var(--acc);font-style:normal}
+@media(max-width:700px){.info-panel{font-size:.7rem;min-height:32px;padding:6px 12px}.info-panel span{display:none}nav{top:32px}}
 nav div{display:flex;gap:22px;align-items:center;font-size:.92rem}
 @media(max-width:700px){nav .l{display:none}}
 .btn{display:inline-block;background:var(--ink);color:var(--bg);padding:13px 24px;border-radius:99px;text-decoration:none;font-weight:600;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s}
@@ -188,6 +189,7 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
 </style>
 </head>
 <body>
+<div class="info-panel" role="status"><strong>Volné kapacity na Q2 2027</strong><span>·</span><span>Odpovíme do 24 hodin</span><a href="#kontakt">Napište nám</a></div>
 <nav><b>kabátek<i>.</i></b><div><a class="l" href="#prace">Práce</a><a class="l" href="#jak">Jak pracujeme</a><a class="l" href="#produkty">Produkty</a><a class="l" href="#ceny">Ceny</a><a class="l" href="#reference">Reference</a><a class="btn" href="#kontakt">Napište nám</a><button class="mb" id="mb" aria-label="Menu">☰</button></div></nav>
 <div class="mm" id="mm"><a href="#prace">Práce</a><a href="#produkty">Produkty</a><a href="#jak">Jak pracujeme</a><a href="#ceny">Ceny</a><a href="#reference">Reference</a><a href="#kontakt">Kontakt</a></div>
 
