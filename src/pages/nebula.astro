@@ -10,6 +10,8 @@ const { data: entries, error } = supabase
   : { data: null, error: new Error('Supabase environment variables are missing.') }
 
 const cmsEntries = entries ?? []
+const isConfigured = Boolean(supabase)
+const isConnected = isConfigured && !error
 ---
 
 <!doctype html>
@@ -42,11 +44,11 @@ const cmsEntries = entries ?? []
     <main>
       <header>
         <div><div class="eyebrow">Kabátek / Nebula CMS</div><h1>Obsah webu</h1></div>
-        <div class="status">Supabase připojeno</div>
+        <div class="status" class:status-error={!isConnected}>{isConnected ? 'Supabase připojeno' : isConfigured ? 'Supabase vrací chybu' : 'Supabase není nakonfigurováno'}</div>
       </header>
       <section>
         <p class="intro">Publikovaný obsah se načítá přímo z tabulky <strong>cms_content</strong> v Supabase. Nebula je připravená jako bezpečný základ pro další administraci a autentizaci.</p>
-        {error ? <div class="empty">Obsah se nepodařilo načíst. Zkontrolujte konfiguraci Supabase.</div> : cmsEntries.length === 0 ? <div class="empty">Zatím zde není žádný publikovaný obsah.</div> : <div class="grid">{cmsEntries.map((entry) => <article><h2>{entry.title}</h2><p>{entry.body}</p><small>/{entry.slug}</small></article>)}</div>}
+        {error ? <div class="empty">Obsah se nepodařilo načíst: {error.message}</div> : cmsEntries.length === 0 ? <div class="empty">Zatím zde není žádný publikovaný obsah.</div> : <div class="grid">{cmsEntries.map((entry) => <article><h2>{entry.title}</h2><p>{entry.body}</p><small>/{entry.slug}</small></article>)}</div>}
       </section>
       <small><a href="/">Zpět na web Kabátek</a></small>
     </main>
