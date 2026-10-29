@@ -1,0 +1,40 @@
+---
+const modules = [
+  ['Obsah', 'Kolekce stránek a služeb'],
+  ['Média', 'Obrázky optimalizované přes Astro'],
+  ['Integrace', 'Edith a Taxee připravené v Nebula'],
+]
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Nebula CMS — Kabátek</title>
+    <style>
+      :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, sans-serif; background: #14130f; color: #f4efe6; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+      main { width: min(760px, 100%); padding: clamp(28px, 7vw, 68px); border: 1px solid #f4efe633; border-radius: 28px; background: #1d1b16; box-shadow: 0 30px 80px #0008; }
+      p { color: #f4efe6aa; line-height: 1.65; }
+      .kicker { color: #ff5b2e; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { margin: 12px 0; font-size: clamp(2.4rem, 8vw, 5.5rem); line-height: .96; letter-spacing: -.06em; }
+      .grid { display: grid; gap: 12px; margin: 32px 0; }
+      .module { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-top: 1px solid #f4efe633; }
+      .module strong { color: #ffb13b; }
+      .module span { color: #f4efe699; text-align: right; }
+      a { display: inline-block; color: #14130f; background: #ff5b2e; border-radius: 999px; padding: 12px 20px; font-weight: 700; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">Nebula CMS / Astro</div>
+      <h1>Obsah pod kontrolou.</h1>
+      <p>Nebula je připravená jako backendová vrstva pro obsah Kabátku. Veřejný web běží přímo v Astro a administrace se napojí na zvolený persistence adapter.</p>
+      <section class="grid" aria-label="Moduly CMS">
+        {modules.map(([name, description]) => <div class="module"><strong>{name}</strong><span>{description}</span></div>)}
+      </section>
+      <a href="/">Zpět na web</a>
+    </main>
+  </body>
+</html>
