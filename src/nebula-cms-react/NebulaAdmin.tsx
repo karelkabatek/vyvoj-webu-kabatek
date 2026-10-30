@@ -148,18 +148,27 @@ function Workspace({ user }: { user: AuthUser | null }) {
     <>
       <nav className="nb-top">
         <span className="nb-logo">Nebul<i>a</i></span>
-        {cols.map((c) => (
-          <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)}>
-            {c.label ?? c.name}
-          </button>
-        ))}
+        <div className="nb-tabs">
+          {cols.map((c) => (
+            <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)}>
+              {c.label ?? c.name}
+            </button>
+          ))}
+        </div>
+        <button className="nb-btn o nb-theme" onClick={() => {
+          const root = document.querySelector('.nb');
+          root?.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        }} aria-label="Přepnout světlý a tmavý režim">◐</button>
         {n.auth && (
-          <button className="nb-btn o nb-sm" style={{ marginLeft: 'auto' }} onClick={() => n.auth!.signOut()} title={user?.email}>
+          <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}>
             Odhlásit
           </button>
         )}
       </nav>
       <main className="nb-main">
+        <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
+        <h1 className="nb-heading">Obsah webu<br /><span>pod kontrolou</span></h1>
+        <p className="nb-lead">Upravujte texty, projekty, recenze a kontakty na jednom místě. Změny se bezpečně ukládají do Supabase.</p>
         {msg && <div className="nb-msg" role="status">{msg}</div>}
 
         {!draft && collection && (

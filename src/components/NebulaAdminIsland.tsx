@@ -56,11 +56,11 @@ const collections: Collection[] = [
 
 export default function NebulaAdminIsland({ url, anonKey }: { url: string; anonKey: string }) {
   const nebula = useMemo(
-    () => createNebulaSupabase({ url, anonKey, collections, edith: false, taxee: false }),
+    () => url && anonKey ? createNebulaSupabase({ url, anonKey, collections, edith: false, taxee: false }) : null,
     [url, anonKey],
   )
 
-  if (!url || !anonKey) {
+  if (!nebula) {
     return <main className="nb-main"><div className="nb-card">Supabase konfigurace není dostupná.</div></main>
   }
 
