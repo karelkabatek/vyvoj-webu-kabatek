@@ -7,6 +7,10 @@ const body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? ''
 ---
 <!doctype html>
 <html lang="cs">
-  <head set:html={head} />
-  <body set:html={body} />
+  <head>
+    <Fragment set:html={head} />
+  </head>
+  <body>
+    <Fragment set:html={body} />
+  </body>
 </html>
