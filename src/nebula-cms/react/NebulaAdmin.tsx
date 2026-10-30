@@ -1,0 +1,280 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useNebula } from './NebulaProvider';
+import { css } from './styles';
+import { toDataUrl } from '../core/image';
+import { slugify } from '../core/utils';
+import type { AuthUser, Entry, Field } from '../core/types';
+
+const errText = (e: unknown) =>
+  e instanceof Error ? e.message : (e as { message?: string })?.message ?? String(e);
+const nice = (m: string) => (/duplicate key|unique/i.test(m) ? 'Tento slug už existuje, zvolte jiný.' : m);
+const title = (e: Entry, key?: string) =>
+  String((key && e.data[key]) || Object.values(e.data).find((v) => typeof v === 'string' && v && !String(v).startsWith('data:')) || e.id);
+
+/* ---------- Pole pro fotku ---------- */
+function ImageField({ value, onChange, onError }: { value: string; onChange: (v: string) => void; onError: (m: string) => void }) {
+  const n = useNebula();
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (file?: File) => {
+    if (!file) return;
+    setBusy(true);
+    try { onChange(n.config.upload ? await n.config.upload(file) : await toDataUrl(file)); }
+    catch (e) { onError(errText(e)); }
+    finally { setBusy(false); if (ref.current) ref.current.value = ''; }
+  };
+  return (
+    <div className="nb-img">
+      {value && <img src={value} alt="Náhled fotky" />}
+      <div className="nb-row">
+        <button type="button" className="nb-btn o" disabled={busy} onClick={() => ref.current?.click()}>
+          {busy ? 'Nahrávám…' : value ? 'Změnit fotku' : 'Nahrát fotku'}
+        </button>
+        {value && <button type="button" className="nb-btn o" onClick={() => onChange('')}>Odebrat</button>}
+        <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Přihlášení ---------- */
+function Login() {
+  const n = useNebula();
+  const [email, setEmail] = useState('');
+  const [pass, setPass] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr('');
+    try { await n.auth!.signIn(email, pass); }
+    catch (x) { setErr('Přihlášení se nezdařilo: ' + errText(x)); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form className="nb-login" onSubmit={submit}>
+      <span className="nb-logo" style={{ fontSize: '2rem' }}>Nebul<i>a</i></span>
+      <div className="nb-f"><label htmlFor="nb-e">E-mail</label>
+        <input id="nb-e" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+      <div className="nb-f"><label htmlFor="nb-p">Heslo</label>
+        <input id="nb-p" type="password" autoComplete="current-password" required value={pass} onChange={(e) => setPass(e.target.value)} /></div>
+      {err && <div className="nb-err" role="alert">{err}</div>}
+      <button className="nb-btn" disabled={busy}>{busy ? 'Přihlašuji…' : 'Přihlásit se'}</button>
+    </form>
+  );
+}
+
+/* ---------- Pracovní plocha ---------- */
+function Workspace({ user }: { user: AuthUser | null }) {
+  const n = useNebula();
+  const cols = n.config.collections;
+  const [col, setCol] = useState(cols[0]?.name ?? '');
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [draft, setDraft] = useState<Entry | null>(null);
+  const [q, setQ] = useState('');
+  const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+  const collection = cols.find((c) => c.name === col);
+  const first = collection?.fields[0]?.name;
+
+  const load = useCallback(async () => {
+    if (!col) return;
+    setLoading(true);
+    try { setEntries(await n.storage.list(col)); } catch (e) { setMsg(errText(e)); }
+    setLoading(false);
+  }, [col, n]);
+  useEffect(() => { setDraft(null); setQ(''); setMsg(''); load(); }, [load]);
+
+  const photoOf = (e: Entry) => {
+    const f = collection?.fields.find((x) => x.type === 'image');
+    return f ? String(e.data[f.name] ?? '') : '';
+  };
+  const set = (name: string, v: unknown) => setDraft((d) => d && { ...d, data: { ...d.data, [name]: v } });
+
+  const startNew = () =>
+    setDraft({
+      id: crypto.randomUUID(), collection: col, data: {}, status: 'draft', updatedAt: '',
+      position: entries.length ? Math.min(...entries.map((e) => e.position ?? 0)) - 1 : 0,
+    });
+
+  const save = async (e?: Entry) => {
+    const target = e ?? draft;
+    if (!target || !collection) return;
+    const missing = collection.fields.find((f) => f.required && !String(target.data[f.name] ?? '').trim());
+    if (missing) return setMsg(`Vyplňte pole „${missing.label ?? missing.name}“.`);
+    const firstField = collection.fields[0];
+    const auto = firstField && (firstField.type === 'text') ? slugify(String(target.data[firstField.name] ?? '')) : '';
+    try {
+      const saved = await n.storage.save({ ...target, slug: target.slug?.trim() || auto || undefined });
+      n.emit('entry:saved', saved);
+      setDraft(null); setMsg('Uloženo'); load();
+    } catch (x) { setMsg(nice(errText(x))); }
+  };
+
+  const remove = async (e: Entry) => {
+    if (!confirm(`Opravdu smazat „${title(e, first)}“?`)) return;
+    try { await n.storage.remove(e.collection, e.id); n.emit('entry:removed', e); load(); }
+    catch (x) { setMsg(errText(x)); }
+  };
+
+  const move = async (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= entries.length) return;
+    const arr = [...entries];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    try { await Promise.all(arr.map((e, k) => (e.position === k ? null : n.storage.save({ ...e, position: k })))); }
+    catch (x) { setMsg(errText(x)); }
+    load();
+  };
+
+  const ai = async (f: Field) => {
+    if (!draft) return;
+    setMsg('Edith pracuje…');
+    try {
+      const out = await n.edith.improve(String(draft.data[f.name] ?? ''), undefined, { collection: col, field: f.name });
+      set(f.name, out); n.emit('ai:applied', { field: f.name }); setMsg('Edith upravila text');
+    } catch (x) { setMsg(errText(x)); }
+  };
+
+  const invoice = async (e: Entry) => {
+    try {
+      const res = await n.taxee.createInvoice({ ...collection!.toInvoice!(e.data), entryId: e.id });
+      n.emit('invoice:created', res); setMsg(`Faktura ${res.number ?? res.id} vytvořena`);
+    } catch (x) { setMsg(errText(x)); }
+  };
+
+  const shown = q ? entries.filter((e) => title(e, first).toLowerCase().includes(q.toLowerCase())) : entries;
+
+  return (
+    <>
+      <nav className="nb-top">
+        <span className="nb-logo">Nebul<i>a</i></span>
+        {cols.map((c) => (
+          <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)}>
+            {c.label ?? c.name}
+          </button>
+        ))}
+        {n.auth && (
+          <button className="nb-btn o nb-sm" style={{ marginLeft: 'auto' }} onClick={() => n.auth!.signOut()} title={user?.email}>
+            Odhlásit
+          </button>
+        )}
+      </nav>
+      <main className="nb-main">
+        {msg && <div className="nb-msg" role="status">{msg}</div>}
+
+        {!draft && collection && (
+          <>
+            <div className="nb-row">
+              <button className="nb-btn" onClick={startNew}>Nový záznam</button>
+              {entries.length > 4 && <input style={{ flex: 1, minWidth: 140 }} placeholder="Hledat…" value={q} onChange={(e) => setQ(e.target.value)} />}
+            </div>
+            {loading && !entries.length && <div className="nb-msg">Načítám…</div>}
+            {!loading && !shown.length && <div className="nb-card">Zatím tu nic není.</div>}
+            {shown.map((e, i) => (
+              <div className="nb-card" key={e.id}>
+                <span className="nb-row" style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
+                  {photoOf(e) && <img className="nb-thumb" src={photoOf(e)} alt="" />}
+                  <span>
+                    {title(e, first)}
+                    <span className={'nb-tag' + (e.status === 'published' ? ' on' : '')}>{e.status === 'published' ? 'Publikováno' : 'Koncept'}</span>
+                  </span>
+                </span>
+                <span className="nb-row">
+                  {!q && <>
+                    <button className="nb-btn o nb-sm" aria-label="Posunout nahoru" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                    <button className="nb-btn o nb-sm" aria-label="Posunout dolů" disabled={i === entries.length - 1} onClick={() => move(i, 1)}>↓</button>
+                  </>}
+                  <button className="nb-btn o nb-sm" onClick={() => save({ ...e, status: e.status === 'published' ? 'draft' : 'published' })}>
+                    {e.status === 'published' ? 'Skrýt' : 'Publikovat'}
+                  </button>
+                  <button className="nb-btn o nb-sm" onClick={() => setDraft(e)}>Upravit</button>
+                  {collection.toInvoice && n.taxee.enabled && <button className="nb-btn o nb-sm" onClick={() => invoice(e)}>Faktura</button>}
+                  <button className="nb-btn o nb-sm" onClick={() => remove(e)}>Smazat</button>
+                </span>
+              </div>
+            ))}
+          </>
+        )}
+
+        {draft && collection && (
+          <div className="nb-card nb-form">
+            {collection.fields.map((f) => {
+              const v = draft.data[f.name];
+              const text = f.type === 'text' || f.type === 'textarea';
+              return (
+                <div className="nb-f" key={f.name}>
+                  <label htmlFor={'nb-f-' + f.name}>
+                    {f.label ?? f.name}{f.required && ' *'}
+                    {text && f.ai !== false && n.edith.enabled && <button type="button" className="nb-btn ai" onClick={() => ai(f)}>Edith</button>}
+                  </label>
+                  {f.type === 'textarea' ? (
+                    <textarea id={'nb-f-' + f.name} value={String(v ?? '')} onChange={(e) => set(f.name, e.target.value)} />
+                  ) : f.type === 'image' ? (
+                    <ImageField value={String(v ?? '')} onChange={(x) => set(f.name, x)} onError={setMsg} />
+                  ) : f.type === 'boolean' ? (
+                    <input id={'nb-f-' + f.name} type="checkbox" checked={!!v} onChange={(e) => set(f.name, e.target.checked)} />
+                  ) : f.type === 'select' ? (
+                    <select id={'nb-f-' + f.name} value={String(v ?? '')} onChange={(e) => set(f.name, e.target.value)}>
+                      <option value="">–</option>
+                      {f.options?.map((o) => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      id={'nb-f-' + f.name}
+                      type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
+                      value={String(v ?? '')}
+                      onChange={(e) => set(f.name, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)}
+                    />
+                  )}
+                </div>
+              );
+            })}
+            <div className="nb-f">
+              <label htmlFor="nb-slug">Adresa (slug)</label>
+              <input id="nb-slug" value={draft.slug ?? ''} placeholder={first ? slugify(String(draft.data[first] ?? '')) : ''}
+                onChange={(e) => setDraft({ ...draft, slug: e.target.value })} />
+            </div>
+            <div className="nb-f">
+              <label htmlFor="nb-pub">Publikováno na webu
+                <input id="nb-pub" type="checkbox" checked={draft.status === 'published'}
+                  onChange={(e) => setDraft({ ...draft, status: e.target.checked ? 'published' : 'draft' })} /></label>
+            </div>
+            <div className="nb-row">
+              <button className="nb-btn" onClick={() => save()}>Uložit</button>
+              <button className="nb-btn o" onClick={() => { setDraft(null); setMsg(''); }}>Zrušit</button>
+            </div>
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
+
+/* ---------- Kořen ---------- */
+export function NebulaAdmin() {
+  const n = useNebula();
+  const [user, setUser] = useState<AuthUser | null | undefined>(n.auth ? undefined : null);
+
+  useEffect(() => {
+    if (!n.auth) return;
+    let on = true;
+    n.auth.getUser().then((u) => on && setUser(u)).catch(() => on && setUser(null));
+    const off = n.auth.onChange((u) => on && setUser(u));
+    return () => { on = false; off(); };
+  }, [n]);
+
+  return (
+    <div className="nb">
+      <style>{css}</style>
+      {n.auth && user === undefined && <main className="nb-main"><div className="nb-msg">Načítám…</div></main>}
+      {n.auth && user === null && <Login />}
+      {n.auth && user && !user.isAdmin && (
+        <main className="nb-main">
+          <div className="nb-card">Účet {user.email} nemá oprávnění správce.
+            <button className="nb-btn o" onClick={() => n.auth!.signOut()}>Odhlásit</button></div>
+        </main>
+      )}
+      {(!n.auth || (user && user.isAdmin)) && <Workspace user={user ?? null} />}
+    </div>
+  );
+}
