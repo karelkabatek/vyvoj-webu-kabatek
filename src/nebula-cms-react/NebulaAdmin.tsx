@@ -75,6 +75,17 @@ function Workspace({ user }: { user: AuthUser | null }) {
   const [loading, setLoading] = useState(false);
   const collection = cols.find((c) => c.name === col);
   const first = collection?.fields[0]?.name;
+  const sectionCopy: Record<string, { title: string; accent: string; lead: string }> = {
+    site: { title: 'Základ webu', accent: 'na jednom místě', lead: 'Spravujte značku, úvodní sdělení, hlavní obrázek a výzvy k akci pro celou homepage.' },
+    'info-bar': { title: 'Horní lišta', accent: 'vždy aktuální', lead: 'Upravujte oznámení o kapacitě, doplňující sdělení a odkaz, který návštěvníci uvidí jako první.' },
+    navigation: { title: 'Navigace', accent: 'bez hledání', lead: 'Řaďte odkazy v menu, měňte jejich cíle a rozhodujte, které položky se na webu zobrazí.' },
+    work: { title: 'Naše práce', accent: 'v nejlepším světle', lead: 'Přidávejte neomezeně projektů, náhledů, popisů, kategorií a odkazů na případové studie.' },
+    applications: { title: 'Aplikace', accent: 'které rostou s vámi', lead: 'Spravujte vlastní produkty, jejich obrazové náhledy, benefity, popisy a odkazy na detail.' },
+    pricing: { title: 'Ceník', accent: 'jasně a férově', lead: 'Měňte balíčky, ceny, benefity, štítky doporučení i viditelnost bez zásahu do kódu.' },
+    reviews: { title: 'Reference', accent: 'které budují důvěru', lead: 'Upravujte příběhy klientů, jména, firmy a odkazy na případové studie.' },
+    contacts: { title: 'Kontakty', accent: 'na dosah', lead: 'Mějte e-mail, telefon, sociální sítě a další kontaktní údaje přehledně na jednom místě.' },
+  };
+  const copy = sectionCopy[col] ?? { title: collection?.label ?? 'Obsah webu', accent: 'pod kontrolou', lead: 'Upravujte obsah této sekce bezpečně na jednom místě. Změny se ukládají do Supabase.' };
 
   const load = useCallback(async () => {
     if (!col) return;
@@ -167,8 +178,8 @@ function Workspace({ user }: { user: AuthUser | null }) {
       </nav>
       <main className="nb-main">
         <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
-        <h1 className="nb-heading">Obsah webu<br /><span>pod kontrolou</span></h1>
-        <p className="nb-lead">Upravujte texty, projekty, recenze a kontakty na jednom místě. Změny se bezpečně ukládají do Supabase.</p>
+        <h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1>
+        <p className="nb-lead">{copy.lead}</p>
         {msg && <div className="nb-msg" role="status">{msg}</div>}
 
         {!draft && collection && (
