@@ -71,11 +71,16 @@ const collections: Collection[] = [
     label: 'Ceník',
     fields: [
       { name: 'title', label: 'Název balíčku', type: 'text', required: true },
+      { name: 'subtitle', label: 'Krátký popisek', type: 'text' },
       { name: 'price', label: 'Cena', type: 'text', required: true },
+      { name: 'priceSuffix', label: 'Doplněk ceny', type: 'text' },
       { name: 'description', label: 'Popis balíčku', type: 'textarea' },
       { name: 'features', label: 'Co balíček obsahuje', type: 'textarea' },
       { name: 'buttonLabel', label: 'Text tlačítka', type: 'text' },
+      { name: 'buttonHref', label: 'Odkaz tlačítka', type: 'text' },
+      { name: 'badgeLabel', label: 'Štítek balíčku', type: 'text' },
       { name: 'featured', label: 'Doporučený balíček', type: 'boolean' },
+      { name: 'visible', label: 'Zobrazit balíček', type: 'boolean' },
     ],
   },
   {
