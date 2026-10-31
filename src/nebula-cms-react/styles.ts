@@ -1,8 +1,9 @@
 /* Design převzatý z webu Kabátek: krémová + inkoust + oranžový akcent, Bricolage Grotesque, pilulková tlačítka. */
 export const css = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap');
+html,body{margin:0;padding:0;min-height:100%;background:#12110e}
 .nb{--bg:#f4efe6;--ink:#14130f;--mut:#6b675c;--acc:#ff5b2e;--card:#fffaf0;--ln:#14130f33;
-font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh}
 @media(prefers-color-scheme:dark){.nb:not([data-theme=light]){--bg:#12110e;--ink:#f4efe6;--mut:#a29d90;--card:#1d1b16;--ln:#f4efe633}}
 .nb[data-theme=dark]{--bg:#12110e;--ink:#f4efe6;--mut:#a29d90;--card:#1d1b16;--ln:#f4efe633}
 .nb *{box-sizing:border-box}
@@ -34,7 +35,7 @@ font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);backg
 .nb-tag.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .nb-login{max-width:380px;margin:12vh auto;display:grid;gap:14px;padding:0 5vw}
 .nb-err{color:#d9381e;font-weight:600}
-.nb-sm{min-height:36px;padding:6px 12px;font-size:.85rem}.nb-row{align-items:center}.nb-login{background:var(--card);border:1px solid var(--ln);border-radius:24px;padding:28px;box-shadow:0 18px 60px #00000024}
+.nb-sm{min-height:36px;padding:6px 12px;font-size:.85rem}.nb-row{align-items:center}.nb-login{width:min(100%,520px);margin:0 auto;background:var(--card);border:1px solid var(--ln);border-radius:24px;padding:clamp(24px,5vw,42px);box-shadow:0 18px 60px #00000024}
 .nb-btn:disabled{opacity:.5;cursor:default}
-@media(max-width:720px){.nb-top{padding:10px 16px}.nb-logo{font-size:1.1rem}.nb-main{padding:28px 16px 56px}.nb-heading{font-size:clamp(2.5rem,14vw,4rem)}.nb-card{align-items:flex-start;padding:16px}.nb-card>.nb-row:last-child{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.nb-card>.nb-row:last-child .nb-btn{flex:none}.nb-form{padding:18px}.nb-btn,.nb-tab{min-height:40px;padding-inline:14px}}@media(prefers-reduced-motion:reduce){.nb-btn,.nb-tab{transition:none}.nb-btn:hover,.nb-tab:hover{transform:none}}
+@media(max-width:720px){.nb-top{padding:10px 16px}.nb-logo{font-size:1.1rem}.nb-main{padding:28px 16px 56px;min-height:calc(100dvh - 64px)}.nb-heading{font-size:clamp(2.5rem,14vw,4rem)}.nb-card{align-items:flex-start;padding:16px}.nb-card>.nb-row:last-child{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.nb-card>.nb-row:last-child .nb-btn{flex:none}.nb-form{padding:18px}.nb-btn,.nb-tab{min-height:40px;padding-inline:14px}}@media(prefers-reduced-motion:reduce){.nb-btn,.nb-tab{transition:none}.nb-btn:hover,.nb-tab:hover{transform:none}}
 `;
