@@ -5,6 +5,9 @@ export default defineConfig({
   output: 'static',
   site: 'https://kabatek.cz',
   integrations: [react()],
+  security: {
+    allowedDomains: [{}],
+  },
   vite: {
     server: {
       cors: true,
