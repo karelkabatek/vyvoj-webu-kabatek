@@ -159,13 +159,6 @@ function Workspace({ user }: { user: AuthUser | null }) {
     <>
       <nav className="nb-top">
         <span className="nb-logo">Nebul<i>a</i></span>
-        <div className="nb-tabs">
-          {cols.map((c) => (
-            <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)}>
-              {c.label ?? c.name}
-            </button>
-          ))}
-        </div>
         <button className="nb-btn o nb-theme" onClick={() => {
           const root = document.querySelector('.nb');
           root?.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
@@ -176,6 +169,13 @@ function Workspace({ user }: { user: AuthUser | null }) {
           </button>
         )}
       </nav>
+      <div className="nb-tabs" role="tablist" aria-label="Sekce CMS">
+        {cols.map((c) => (
+          <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)}>
+            {c.label ?? c.name}
+          </button>
+        ))}
+      </div>
       <main className="nb-main">
         <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
         <h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1>
