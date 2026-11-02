@@ -146,8 +146,7 @@ section,.foot,#detail,nav{padding-left:max(5vw,calc((100% - 1280px)/2));padding-
 .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .pc .pr{font-size:clamp(1.7rem,3.4vw,2.3rem)}.pc.hot li::before{color:#fff}
 .mb{display:none;background:none;border:1.5px solid var(--ink);color:var(--ink);width:46px;height:46px;border-radius:50%;font-size:1.1rem;cursor:pointer}
-.mm{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:49;flex-direction:column;padding:10px 5vw 22px;background:var(--bg);border-bottom:1.5px solid var(--ln)}
-.mm a{text-decoration:none;font-weight:800;font-size:1.5rem;letter-spacing:-.02em;padding:11px 0;border-bottom:1px solid var(--ln)}
+.mm{position:fixed;inset:0;z-index:49;display:flex;visibility:hidden;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:calc(env(safe-area-inset-top,0px) + 92px) 8vw calc(env(safe-area-inset-bottom,0px) + 32px);background:var(--bg);clip-path:circle(0 at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:.8;transition:clip-path .65s cubic-bezier(.7,0,.2,1),opacity .3s,visibility 0s linear .65s}.mm.on{visibility:visible;pointer-events:auto;clip-path:circle(150% at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:1;transition-delay:0s}.mm a{text-decoration:none;font-weight:800;font-size:clamp(2rem,9vw,4.8rem);line-height:1;letter-spacing:-.055em;padding:8px 0;border:0;transition:color .2s,transform .3s}.mm a:hover,.mm a:focus-visible{color:var(--acc);transform:translateX(8px)}
 @media(max-width:700px){.mb{display:block}.mm.on{display:flex}nav div{gap:10px}section{padding-top:84px;padding-bottom:64px}.hero{padding-top:110px;min-height:auto}}
 .met b{font-size:clamp(1.8rem,7vw,2.6rem);white-space:nowrap}
 @media(hover:none){.btn:hover,.pc:hover,.pd:hover,.pw:hover{transform:none}}
@@ -190,7 +189,7 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
 </head>
 <body>
 <div class="info-panel" role="status"><strong>Volné kapacity na Q2 2027</strong><span>·</span><span>Odpovíme do 24 hodin</span><a href="#kontakt">Napište nám</a></div>
-<nav><b>kabátek<i>.</i></b><div><a class="l" href="#prace">Práce</a><a class="l" href="#jak">Jak pracujeme</a><a class="l" href="#produkty">Produkty</a><a class="l" href="#ceny">Ceny</a><a class="l" href="#reference">Reference</a><a class="btn" href="#kontakt">Napište nám</a><button class="mb" id="mb" aria-label="Menu">☰</button></div></nav>
+<nav><b>kabátek<i>.</i></b><div><a class="l" href="#prace">Práce</a><a class="l" href="#jak">Jak pracujeme</a><a class="l" href="#produkty">Produkty</a><a class="l" href="#ceny">Ceny</a><a class="l" href="#reference">Reference</a><a class="btn" href="#kontakt">Napište nám</a><button class="mb" id="mb" aria-label="Otevřít menu" aria-expanded="false" aria-controls="mm">☰</button></div></nav>
 <div class="mm" id="mm"><a href="#prace">Práce</a><a href="#produkty">Produkty</a><a href="#jak">Jak pracujeme</a><a href="#ceny">Ceny</a><a href="#reference">Reference</a><a href="#kontakt">Kontakt</a></div>
 
 <div id="home"><section class="hero">
@@ -1079,7 +1078,7 @@ const go=k=>{try{location.hash=k}catch(e){}show(k)};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c)go(c.dataset.go)});
 $$('[data-go]').forEach(c=>{c.tabIndex=0;c.onkeydown=e=>{if(e.key==='Enter')go(c.dataset.go)}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
-$('#mb').onclick=()=>$('#mm').classList.toggle('on');$('#mm').onclick=()=>$('#mm').classList.remove('on');
+const mb=$('#mb'),mm=$('#mm');const closeMenu=()=>{mm.classList.remove('on');document.body.classList.remove('lock');mb.setAttribute('aria-expanded','false')};mb.setAttribute('aria-expanded','false');mb.onclick=()=>{const open=!mm.classList.contains('on');mm.classList.toggle('on',open);document.body.classList.toggle('lock',open);mb.setAttribute('aria-expanded',String(open))};mm.onclick=e=>{if(e.target.closest('a'))closeMenu()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* form */
 $('#f').onsubmit=e=>{e.preventDefault();const f=e.target;location.href='mailto:ahoj@kabatek.cz?subject='+encodeURIComponent('Poptávka od '+f.n.value)+'&body='+encodeURIComponent(f.m.value+'\n\n'+f.n.value+' · '+f.e.value)};
 </script>
