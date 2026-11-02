@@ -184,7 +184,7 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
 .foot p{color:var(--mut);font-size:.9rem;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
-</head><body>
+<script>window.__CMS_SUPABASE__={"url":"","key":""}</script></head><body>
 <div class="info-panel" role="status"><strong>Volné kapacity na Q2 2027</strong><span>·</span><span>Odpovíme do 24 hodin</span><a href="#kontakt">Napište nám</a></div>
 <nav><b>kabátek<i>.</i></b><div><a class="l" href="#prace">Práce</a><a class="l" href="#jak">Jak pracujeme</a><a class="l" href="#produkty">Produkty</a><a class="l" href="#ceny">Ceny</a><a class="l" href="#reference">Reference</a><a class="btn" href="#kontakt">Napište nám</a><button class="mb" id="mb" aria-label="Otevřít menu" aria-expanded="false" aria-controls="mm">☰</button></div></nav>
 <div class="mm" id="mm"><a href="#prace">Práce</a><a href="#produkty">Produkty</a><a href="#jak">Jak pracujeme</a><a href="#ceny">Ceny</a><a href="#reference">Reference</a><a href="#kontakt">Kontakt</a></div>
@@ -205,9 +205,9 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
  <h2>Co jsme <span class="ci">postavili<svg viewBox="0 0 200 60" preserveAspectRatio="none"><path pathLength="1" d="M20 38C8 14 80 2 150 6c50 4 52 36 6 46C100 62 14 54 12 30"/></svg></span></h2>
  <p class="sub">Přejeďte myší nebo prstem přes ukázku, případně vyberte projekt dole.</p>
  <div class="stage" id="stage">
-  <div class="wn w-a on" data-p="0" style="--fx:-420px;--fy:30px;--fr:-4deg;--dep:.5"><div class="wb"><b></b><b></b><b></b></div><div class="wc a"><span class="lg">ATELIER NORD</span><h4>BUILD<br>YOUR <em>SPACE</em></h4><i class="fg"></i><span class="gh">ATELIER</span></div></div>
-  <div class="wn w-p" data-p="1" style="--fx:-420px;--fy:50px;--fr:-6deg;--dep:.9"><div class="wb"><b></b><b></b><b></b></div><div class="wc p"><span class="nv">PEČIVO · O NÁS · KONTAKT</span><h4>HOŘEJŠÍ<br>PEKÁRNA</h4><u></u><u></u><u style="width:30%"></u><i class="bd"></i></div></div>
-  <div class="wn w-f" data-p="2" style="--fx:420px;--fy:50px;--fr:6deg;--dep:1"><div class="wb"><b></b><b></b><b></b></div><div class="wc f"><h4>FITLY <em>GYM</em></h4><span class="sb">Trénuj chytře. Rezervuj online.</span><i class="bt">REZERVOVAT</i></div></div>
+  <div class="wn w-a on" data-slug="atelier-nord" data-p="0" style="--fx:-420px;--fy:30px;--fr:-4deg;--dep:.5"><div class="wb"><b></b><b></b><b></b></div><div class="wc a"><span class="lg">ATELIER NORD</span><h4>BUILD<br>YOUR <em>SPACE</em></h4><i class="fg"></i><span class="gh">ATELIER</span></div></div>
+  <div class="wn w-p" data-slug="horejsi-pekarna" data-p="1" style="--fx:-420px;--fy:50px;--fr:-6deg;--dep:.9"><div class="wb"><b></b><b></b><b></b></div><div class="wc p"><span class="nv">PEČIVO · O NÁS · KONTAKT</span><h4>HOŘEJŠÍ<br>PEKÁRNA</h4><u></u><u></u><u style="width:30%"></u><i class="bd"></i></div></div>
+  <div class="wn w-f" data-slug="fitly" data-p="2" style="--fx:420px;--fy:50px;--fr:6deg;--dep:1"><div class="wb"><b></b><b></b><b></b></div><div class="wc f"><h4>FITLY <em>GYM</em></h4><span class="sb">Trénuj chytře. Rezervuj online.</span><i class="bt">REZERVOVAT</i></div></div>
   <div class="pill" id="pill"><button data-i="0" class="on">Atelier Nord</button><em>+</em><button data-i="1">Hořejší pekárna</button><em>+</em><button data-i="2">Fitly</button></div>
  </div>
 </section>
@@ -865,7 +865,7 @@ const A={
  delclient(t){if(!ui.confirm){ui.confirm=true;renderModal();return}const id=t.dataset.id,c=S.clients.find(x=>x.id===id),keep=S.inv.filter(i=>i.client===id);S.clients=S.clients.filter(x=>x.id!==id);ui.modal=null;ui.confirm=false;commit();toast('Klient je smazaný, jeho faktury zůstaly',()=>{S.clients.push(c);commit()})},
  delexp(t){const e=S.exp.find(x=>x.id===t.dataset.id);S.exp=S.exp.filter(x=>x.id!==t.dataset.id);commit();toast('Výdaj je smazaný',()=>{S.exp.push(e);S.exp.sort((a,b)=>a.date<b.date?1:-1);commit()})},
  undo(){const u=toast.undo;$('#toast').hidden=true;if(u)u()},
- copypay(t){const i=inv(t.dataset.id);if(!i)return;const x='Účet: '+S.me.iban+'\nVariabilní symbol: '+vsOf(i)+'\nČástka: '+kc(tot(i))+'\nSplatnost: '+fmtD(i.due);
+ copypay(t){const i=inv(t.dataset.id);if(!i)return;const x='Účet: '+S.me.iban+'\nVariabiln�� symbol: '+vsOf(i)+'\nČástka: '+kc(tot(i))+'\nSplatnost: '+fmtD(i.due);
    try{navigator.clipboard.writeText(x).then(()=>toast('Platební údaje jsou zkopírované.')).catch(()=>toast('Kopírování se nepodařilo.'))}catch(e){toast('Kopírování se nepodařilo.')}},
  dl(t){const i=inv(t.dataset.id);if(!i)return;const css='body{font-family:system-ui,sans-serif;background:#fff;color:#1d1d1b;max-width:640px;margin:24px auto;padding:0 16px}.paper{border:1px solid #ddd;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px;position:relative}.ph,.item,.sum div{display:flex;justify-content:space-between;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px}.three{display:flex;gap:24px;flex-wrap:wrap;border-block:1px solid #ddd;padding:10px 0;font-size:13px}.three b{display:block}.lab{font-size:11px;text-transform:uppercase;color:#777}.mark{display:none}.sum{margin-left:auto;width:260px;display:flex;flex-direction:column;gap:6px;font-size:13px}.t{border-top:2px solid #1d1d1b;padding-top:8px;font-weight:700}small{display:block;color:#777}.pay{font-size:12px;color:#777}.payrow{display:flex;gap:14px;align-items:center;justify-content:space-between}.qr{text-align:center;font-size:11px;color:#777}.qr svg{width:112px;height:112px;display:block}.stamp{color:#2f6f5e;border:3px solid #2f6f5e;border-radius:8px;padding:2px 10px;font-weight:700;align-self:flex-start;transform:rotate(-6deg)}';
    downloadFile('Faktura-'+i.num+'.html','<!doctype html><html lang="cs"><meta charset="utf-8"><title>Faktura '+esc(i.num)+'</title><style>'+css+'</style>'+paper(i)+'</html>')},
@@ -1076,6 +1076,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c
 $$('[data-go]').forEach(c=>{c.tabIndex=0;c.onkeydown=e=>{if(e.key==='Enter')go(c.dataset.go)}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
 const mb=$('#mb'),mm=$('#mm');const closeMenu=()=>{mm.classList.remove('on');document.body.classList.remove('lock');mb.setAttribute('aria-expanded','false')};mb.setAttribute('aria-expanded','false');mb.onclick=()=>{const open=!mm.classList.contains('on');mm.classList.toggle('on',open);document.body.classList.toggle('lock',open);mb.setAttribute('aria-expanded',String(open))};mm.onclick=e=>{if(e.target.closest('a'))closeMenu()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+/* veřejný web zobrazuje jen publikované ukázky z CMS */
+(async()=>{try{const r=await fetch(`${window.__CMS_SUPABASE__?.url}/rest/v1/nebula_entries?select=slug&collection=eq.work&status=eq.published&order=position.asc`,{headers:{apikey:window.__CMS_SUPABASE__?.key,Authorization:`Bearer ${window.__CMS_SUPABASE__?.key}`}});if(!r.ok)return;const rows=await r.json();const published=new Set(rows.map(x=>x.slug));$$('[data-slug]').forEach(card=>{if(!published.has(card.dataset.slug)){card.remove();const button=$(`.pill button[data-i="${card.dataset.p}"]`);if(button){const next=button.nextElementSibling;button.remove();next?.remove()}}});const first=$('.wn');if(first&&!$('.wn.on'))first.classList.add('on')}catch(e){console.warn('[v0] CMS work filter unavailable',e)}})();
 /* form */
 $('#f').onsubmit=e=>{e.preventDefault();const f=e.target;location.href='mailto:ahoj@kabatek.cz?subject='+encodeURIComponent('Poptávka od '+f.n.value)+'&body='+encodeURIComponent(f.m.value+'\n\n'+f.n.value+' · '+f.e.value)};
 </script>
