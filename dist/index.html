@@ -364,7 +364,7 @@ function save(){
   if(mode==='local'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 }
 let S=null,mode=null,screen='loading',cloudRef=null,saveT=null,acct={id:null,name:'',err:''};
-const TABS=[['overview','Přehled'],['qrpay','QR platba'],['invoices','Faktury'],['clients','Klienti'],['expenses','Výdaje'],['cashflow','Cashflow'],['reports','Reporty'],['eet','EET']];
+const TABS=[['overview','Přehled'],['invoices','Faktury'],['qrpay','QR platba']];
 const ui={tab:'overview',view:'board',q:'',filter:'all',range:6,crange:6,modal:null,ecat:'all',confirm:false,cq:''};
 
 
@@ -578,7 +578,7 @@ overview(){
   const inV=sum(S.exp.filter(e=>qm.includes(e.date.slice(0,7))&&e.vat>0).map(e=>e.gross-e.gross/(1+e.vat/100)));
   const dl=new Date(d.getFullYear(),q*3+3,25);
   const inc12=sum(monthsBack(12).map(m=>paidIn(m.key))),ex12=sum(monthsBack(12).map(m=>expIn(m.key)));
-  return eetBanner()+'<div class="head"><h1>Přehled firmy</h1><div class="kpis">'+kpi('coin',kc(paidIn(curM)),'Zaplaceno tento měsíc')+kpi('clock',kc(sum(aw.map(tot))),'Čeká na úhradu, '+aw.length+' faktur')+kpi('alert',kc(sum(od.map(tot))),'Po splatnosti',od.length?'<span class="tag">'+od.length+' po termínu</span>':'')+'</div></div>'+
+  return '<div class="head"><h1>Přehled firmy</h1><div class="kpis">'+kpi('coin',kc(paidIn(curM)),'Zaplaceno tento měsíc')+kpi('clock',kc(sum(aw.map(tot))),'Čeká na úhradu, '+aw.length+' faktur')+kpi('alert',kc(sum(od.map(tot))),'Po splatnosti',od.length?'<span class="tag">'+od.length+' po termínu</span>':'')+'</div></div>'+
   '<div class="grid g2" style="margin-top:14px"><div class="card"><div class="chead"><div><h3>Příjmy a výdaje</h3><div class="big num">'+kc(inc12)+'</div><div class="sub">přijato za 12 měsíců, výdaje '+kc(ex12)+', zisk před daní '+kc(inc12-ex12)+'</div></div></div><div class="chart" data-c="inex"></div><div class="legend"><span><i style="background:var(--t-green)"></i>Přijaté platby</span><span><i class="dash" style="color:var(--t-orange)"></i>Výdaje</span></div></div>'+
   '<div style="display:flex;flex-direction:column;gap:14px;min-width:0"><div class="card"><div class="chead"><h3>Nejbližší termíny</h3><button class="btn ghost" data-a="tab" data-t="invoices" style="height:30px;padding:0 12px">Všechny faktury</button></div>'+
    (hot.length?'<div class="hot">'+hot.map(i=>'<button class="kcard '+(st(i)==='overdue'?'c-overdue':'c-paid')+'" data-a="open" data-id="'+i.id+'"><span class="t"><span>'+dueTxt(i)+'</span></span><h4>'+esc(i.desc)+'</h4><p>'+esc(cl(i.client).name)+'</p><span class="b num">'+kc(tot(i))+'</span></button>').join('')+'</div>':'<div class="empty">Všechno je zaplacené.</div>')+'</div>'+
