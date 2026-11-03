@@ -30,7 +30,7 @@ section{position:relative;padding:110px 5vw 90px}
 .eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:10px}
 .sub{color:var(--mut);max-width:560px}.dark .sub{color:color-mix(in srgb,var(--bg) 65%,transparent)}
 /* tear */
-.t{position:absolute;top:-1px;left:0;height:46px;width:0;overflow:hidden;z-index:5;transition:width 1.1s cubic-bezier(.6,0,.2,1)}
+.t{position:absolute;top:-1px;left:0;height:46px;width:100%;overflow:hidden;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s ease}.t.go{opacity:1}
 .t.go{width:100%}.t i{display:block;width:100vw;height:100%;background:var(--c)}
 /* circles */
 .ci{position:relative;display:inline-block;padding:0 .18em;color:var(--acc)}
@@ -146,7 +146,7 @@ section,.foot,#detail,nav{padding-left:max(5vw,calc((100% - 1280px)/2));padding-
 .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .pc .pr{font-size:clamp(1.7rem,3.4vw,2.3rem)}.pc.hot li::before{color:#fff}
 .mb{display:none;background:none;border:1.5px solid var(--ink);color:var(--ink);width:46px;height:46px;border-radius:50%;font-size:1.1rem;cursor:pointer}
-.mm{position:fixed;inset:0;z-index:49;display:flex;visibility:hidden;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:calc(env(safe-area-inset-top,0px) + 92px) 8vw calc(env(safe-area-inset-bottom,0px) + 32px);background:var(--bg);clip-path:circle(0 at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:.8;transition:clip-path .65s cubic-bezier(.7,0,.2,1),opacity .3s,visibility 0s linear .65s}.mm.on{visibility:visible;pointer-events:auto;clip-path:circle(150% at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:1;transition-delay:0s}.mm a{text-decoration:none;font-weight:800;font-size:clamp(2rem,9vw,4.8rem);line-height:1;letter-spacing:-.055em;padding:8px 0;border:0;transition:color .2s,transform .3s}.mm a:hover,.mm a:focus-visible{color:var(--acc);transform:translateX(8px)}
+.mm{position:fixed;inset:0;z-index:49;display:flex;visibility:hidden;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:calc(env(safe-area-inset-top,0px) + 92px) 8vw calc(env(safe-area-inset-bottom,0px) + 32px);background:var(--bg);clip-path:circle(0 at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:.8;transition:clip-path .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s linear .65s}.mm.on{visibility:visible;pointer-events:auto;clip-path:circle(150% at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:1;transition-delay:0s}.mm a{text-decoration:none;font-weight:800;font-size:clamp(2rem,9vw,4.8rem);line-height:1;letter-spacing:-.055em;padding:8px 0;border:0;transition:color .2s,transform .3s}.mm a:hover,.mm a:focus-visible{color:var(--acc);transform:translateX(8px)}
 @media(max-width:700px){.mb{display:block}.mm.on{display:flex}nav div{gap:10px}section{padding-top:84px;padding-bottom:64px}.hero{padding-top:110px;min-height:auto}}
 .met b{font-size:clamp(1.8rem,7vw,2.6rem);white-space:nowrap}
 @media(hover:none){.btn:hover,.pc:hover,.pd:hover,.pw:hover{transform:none}}
@@ -240,18 +240,18 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
  <h2>Jasné a <span class="ci">férové<svg viewBox="0 0 200 60" preserveAspectRatio="none"><path pathLength="1" d="M20 38C8 14 80 2 150 6c50 4 52 36 6 46C100 62 14 54 12 30"/></svg></span> ceny</h2>
  <p class="sub">Orientační ceny bez DPH. Přesnou nabídku připravíme do 48 hodin.</p>
  <div class="grid">
-  <div class="pc" style="color:var(--ink)"><h3>Start</h3><div class="pr">od 19 900 Kč</div><ul><li>Landing page nebo vizitka</li><li>Responzivní design</li><li>Základní SEO</li><li>Spuštění do 2 týdnů</li></ul><a class="btn o" href="#kontakt">Chci Start</a></div>
-  <div class="pc hot" style="background:var(--acc);color:#fff"><span class="tag" style="background:var(--ink);color:var(--bg)">Nejčastější</span><h3>Web na míru</h3><div class="pr">od 54 900 Kč</div><ul><li>Až 10 stránek s animacemi</li><li>Redakční systém (CMS)</li><li>Emailing a analytika</li><li>Školení a podpora</li></ul><a class="btn" href="#kontakt">Chci Web</a></div>
-  <div class="pc" style="color:var(--ink)"><h3>Webová aplikace</h3><div class="pr">od 149 000 Kč</div><ul><li>Uživatelské účty a role</li><li>Administrace a API</li><li>Platby a integrace</li><li>Dlouhodobá správa</li></ul><a class="btn o" href="#kontakt">Chci Aplikaci</a></div>
+  <div class="pc" data-cms="pricing:start" style="color:var(--ink)"><h3>Start</h3><div class="pr">od 19 900 Kč</div><ul><li>Landing page nebo vizitka</li><li>Responzivní design</li><li>Základní SEO</li><li>Spuštění do 2 týdnů</li></ul><a class="btn o" href="#kontakt">Chci Start</a></div>
+  <div class="pc hot" data-cms="pricing:web-na-miru" style="background:var(--acc);color:#fff"><span class="tag" style="background:var(--ink);color:var(--bg)">Nejčastější</span><h3>Web na míru</h3><div class="pr">od 54 900 Kč</div><ul><li>Až 10 stránek s animacemi</li><li>Redakční systém (CMS)</li><li>Emailing a analytika</li><li>Školení a podpora</li></ul><a class="btn" href="#kontakt">Chci Web</a></div>
+  <div class="pc" data-cms="pricing:webova-aplikace" style="color:var(--ink)"><h3>Webová aplikace</h3><div class="pr">od 149 000 Kč</div><ul><li>Uživatelské účty a role</li><li>Administrace a API</li><li>Platby a integrace</li><li>Dlouhodobá správa</li></ul><a class="btn o" href="#kontakt">Chci Aplikaci</a></div>
  </div>
 </section>
 
 <section id="reference"><div class="t" data-c="--ink"><i></i></div>
  <p class="eyebrow">Reference</p><h2>Říkají o nás</h2>
  <div class="grid">
-  <blockquote class="rv" data-go="ref-atelier"><div class="q">„</div>Nový web nám za dva měsíce zdvojnásobil poptávky. Komunikace byla rychlá a bez zbytečných řečí.<footer><b>Jana Nováková</b><br>Atelier Nord</footer></blockquote>
-  <blockquote class="rv" data-go="ref-fitly"><div class="q">„</div>Aplikaci pro objednávky jsme dostali včas a přesně podle zadání. Tým rozumí byznysu, ne jen kódu.<footer><b>Petr Svoboda</b><br>Fitly</footer></blockquote>
-  <blockquote class="rv" data-go="ref-pekarna"><div class="q">„</div>Konečně redakční systém, který zvládne i obsluha pekárny. Skvělá práce a férová cena.<footer><b>Marie Horáková</b><br>Hořejší pekárna</footer></blockquote>
+  <blockquote class="rv" data-cms="reviews:ref-atelier" data-go="ref-atelier"><div class="q">„</div>Nový web nám za dva měsíce zdvojnásobil poptávky. Komunikace byla rychlá a bez zbytečných řečí.<footer><b>Jana Nováková</b><br>Atelier Nord</footer></blockquote>
+  <blockquote class="rv" data-cms="reviews:ref-fitly" data-go="ref-fitly"><div class="q">„</div>Aplikaci pro objednávky jsme dostali včas a přesně podle zadání. Tým rozumí byznysu, ne jen kódu.<footer><b>Petr Svoboda</b><br>Fitly</footer></blockquote>
+  <blockquote class="rv" data-cms="reviews:ref-pekarna" data-go="ref-pekarna"><div class="q">„</div>Konečně redakční systém, který zvládne i obsluha pekárny. Skvělá práce a férová cena.<footer><b>Marie Horáková</b><br>Hořejší pekárna</footer></blockquote>
  </div>
 </section>
 
@@ -1079,7 +1079,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c
 $$('[data-go]').forEach(c=>{c.tabIndex=0;c.onkeydown=e=>{if(e.key==='Enter')go(c.dataset.go)}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
 const mb=$('#mb'),mm=$('#mm');const closeMenu=()=>{mm.classList.remove('on');document.body.classList.remove('lock');mb.setAttribute('aria-expanded','false')};mb.setAttribute('aria-expanded','false');mb.onclick=()=>{const open=!mm.classList.contains('on');mm.classList.toggle('on',open);document.body.classList.toggle('lock',open);mb.setAttribute('aria-expanded',String(open))};mm.onclick=e=>{if(e.target.closest('a'))closeMenu()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-/* veřejný web zobrazuje jen publikované ukázky z CMS */
+/* veřejný web zobrazuje jen publikovaný obsah z CMS */
+(async()=>{try{const cfg=window.__CMS_SUPABASE__;if(!cfg?.url||!cfg?.key)return;const groups={work:'[data-slug]',pricing:'[data-cms^="pricing:"]',reviews:'[data-cms^="reviews:"]'};await Promise.all(Object.entries(groups).map(async([collection,selector])=>{const r=await fetch(`${cfg.url}/rest/v1/nebula_entries?select=slug&collection=eq.${collection}&status=eq.published`,{headers:{apikey:cfg.key,Authorization:`Bearer ${cfg.key}`}});if(!r.ok)return;const rows=await r.json();if(!rows.length)return;const published=new Set(rows.map(x=>x.slug));$$(`${selector}`).forEach(card=>{const slug=card.dataset.slug||card.dataset.cms?.split(':')[1];if(!published.has(slug))card.remove()})}))}catch(e){console.warn('[v0] CMS visibility sync unavailable',e)}})();
 (async()=>{try{const r=await fetch(`${window.__CMS_SUPABASE__?.url}/rest/v1/nebula_entries?select=slug&collection=eq.work&status=eq.published&order=position.asc`,{headers:{apikey:window.__CMS_SUPABASE__?.key,Authorization:`Bearer ${window.__CMS_SUPABASE__?.key}`}});if(!r.ok)return;const rows=await r.json();const published=new Set(rows.map(x=>x.slug));$$('[data-slug]').forEach(card=>{if(!published.has(card.dataset.slug)){card.remove();const button=$(`.pill button[data-i="${card.dataset.p}"]`);if(button){const next=button.nextElementSibling;button.remove();next?.remove()}}});const first=$('.wn');if(first&&!$('.wn.on'))first.classList.add('on')}catch(e){console.warn('[v0] CMS work filter unavailable',e)}})();
 /* form */
 $('#f').onsubmit=e=>{e.preventDefault();const f=e.target;location.href='mailto:ahoj@kabatek.cz?subject='+encodeURIComponent('Poptávka od '+f.n.value)+'&body='+encodeURIComponent(f.m.value+'\n\n'+f.n.value+' · '+f.e.value)};
