@@ -287,7 +287,7 @@ export function NebulaAdmin() {
     <div className="nb">
       <style>{css}</style>
       {n.auth && user === undefined && <main className="nb-main"><div className="nb-msg">Načítám…</div></main>}
-      {n.auth && user === null && <Login />}
+      {n.auth && user === null && <main className="nb-main nb-login-main"><Login /></main>}
       {n.auth && user && !user.isAdmin && (
         <main className="nb-main">
           <div className="nb-card">Účet {user.email} nemá oprávnění správce.
