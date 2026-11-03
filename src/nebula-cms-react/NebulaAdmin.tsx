@@ -74,7 +74,7 @@ function AnalyticsPanel() {
   ];
   return <section className="nb-analytics" aria-labelledby="analytics-title">
     <div className="nb-analytics-head">
-      <div><span className="nb-kicker">Přehled návštěvnosti</span><h2 id="analytics-title">Analytika webu</h2><p>Výkon webu, zdroje návštěv a aktivita podle hodin a dnů.</p></div>
+      <div><span className="nb-kicker">Přehled návštěvnosti</span><h2 id="analytics-title">Analytika webu</h2></div>
       <div className="nb-range" role="group" aria-label="Období analytiky">
         {(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <button key={key} className={'nb-btn o nb-sm' + (range === key ? ' active' : '')} onClick={() => setRange(key)}>{labels[key]}</button>)}
       </div>
@@ -181,10 +181,6 @@ function Workspace({ user }: { user: AuthUser | null }) {
       <header className="nb-header">
       <nav className="nb-top">
         <span className="nb-logo">Nebul<i>a</i></span>
-        <button className="nb-btn o nb-theme" onClick={() => {
-          const root = document.querySelector('.nb');
-          root?.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-        }} aria-label="Přepnout světlý a tmavý režim">◐</button>
         <a className="nb-btn o nb-sm nb-web-link" href="/" target="_blank" rel="noreferrer">Web</a>
         {n.auth && (
           <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}>
@@ -203,7 +199,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
       <main className="nb-main">
         <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
         <h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1>
-        <p className="nb-lead">{copy.lead}</p>
+
         {msg && <div className="nb-msg" role="status">{msg}</div>}
 
         {col === 'site' ? <AnalyticsPanel /> : !draft && collection && (
