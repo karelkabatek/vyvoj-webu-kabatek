@@ -63,6 +63,27 @@ function Login() {
   );
 }
 
+function AnalyticsPanel() {
+  const [range, setRange] = useState<'day' | 'week' | 'month' | 'year'>('week');
+  const labels = { day: 'Dnes', week: 'Tento týden', month: 'Tento měsíc', year: 'Tento rok' };
+  const metrics = [
+    ['Návštěvy', '0', 'Celkem návštěv'],
+    ['Noví návštěvníci', '0', 'Unikátní návštěvníci'],
+    ['Průměrná doba', '—', 'Na stránce'],
+    ['Nejčastější zdroj', '—', 'Odkud lidé přišli'],
+  ];
+  return <section className="nb-analytics" aria-labelledby="analytics-title">
+    <div className="nb-analytics-head">
+      <div><span className="nb-kicker">Přehled návštěvnosti</span><h2 id="analytics-title">Analytika webu</h2><p>Výkon webu, zdroje návštěv a aktivita podle hodin a dnů.</p></div>
+      <div className="nb-range" role="group" aria-label="Období analytiky">
+        {(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <button key={key} className={'nb-btn o nb-sm' + (range === key ? ' active' : '')} onClick={() => setRange(key)}>{labels[key]}</button>)}
+      </div>
+    </div>
+    <div className="nb-metric-grid">{metrics.map(([label, value, note]) => <div className="nb-metric" key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></div>)}</div>
+    <div className="nb-analytics-grid"><div className="nb-analytics-card"><h3>Návštěvnost v čase</h3><div className="nb-empty-chart"><span>Data pro období „{labels[range]}“ se zobrazí po zapojení měření.</span></div></div><div className="nb-analytics-card"><h3>Odkud návštěvníci přišli</h3><div className="nb-empty-list"><span>Bez naměřených zdrojů</span></div></div></div>
+  </section>;
+}
+
 /* ---------- Pracovní plocha ---------- */
 function Workspace({ user }: { user: AuthUser | null }) {
   const n = useNebula();
@@ -157,12 +178,14 @@ function Workspace({ user }: { user: AuthUser | null }) {
 
   return (
     <>
+      <header className="nb-header">
       <nav className="nb-top">
         <span className="nb-logo">Nebul<i>a</i></span>
         <button className="nb-btn o nb-theme" onClick={() => {
           const root = document.querySelector('.nb');
           root?.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
         }} aria-label="Přepnout světlý a tmavý režim">◐</button>
+        <a className="nb-btn o nb-sm nb-web-link" href="/" target="_blank" rel="noreferrer">Web</a>
         {n.auth && (
           <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}>
             Odhlásit
@@ -176,13 +199,14 @@ function Workspace({ user }: { user: AuthUser | null }) {
           </button>
         ))}
       </div>
+      </header>
       <main className="nb-main">
         <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
         <h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1>
         <p className="nb-lead">{copy.lead}</p>
         {msg && <div className="nb-msg" role="status">{msg}</div>}
 
-        {!draft && collection && (
+        {col === 'site' ? <AnalyticsPanel /> : !draft && collection && (
           <>
             <div className="nb-row">
               <button className="nb-btn" onClick={startNew}>Nový záznam</button>
@@ -211,12 +235,12 @@ function Workspace({ user }: { user: AuthUser | null }) {
                   {collection.toInvoice && n.taxee.enabled && <button className="nb-btn o nb-sm" onClick={() => invoice(e)}>Faktura</button>}
                   <button className="nb-btn o nb-sm" onClick={() => remove(e)}>Smazat</button>
                 </span>
-              </div>
+          </div>
             ))}
           </>
         )}
 
-        {draft && collection && (
+        {draft && collection && col !== 'site' && (
           <div className="nb-card nb-form">
             {collection.fields.map((f) => {
               const v = draft.data[f.name];
