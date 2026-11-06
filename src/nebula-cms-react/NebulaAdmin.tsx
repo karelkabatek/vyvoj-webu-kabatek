@@ -94,6 +94,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [navOpen, setNavOpen] = useState(true);
   const collection = cols.find((c) => c.name === col);
   const first = collection?.fields[0]?.name;
   const sectionCopy: Record<string, { title: string; accent: string; lead: string }> = {
@@ -178,24 +179,13 @@ function Workspace({ user }: { user: AuthUser | null }) {
 
   return (
     <>
-      <header className="nb-header">
-      <nav className="nb-top">
-        <span className="nb-logo">Nebul<i>a</i></span>
-        <a className="nb-btn o nb-sm nb-web-link" href="/" target="_blank" rel="noreferrer">Web</a>
-        {n.auth && (
-          <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}>
-            Odhlásit
-          </button>
-        )}
-      </nav>
-      <div className="nb-tabs" role="tablist" aria-label="Sekce CMS">
-        {cols.map((c) => (
-          <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)}>
-            {c.label ?? c.name}
-          </button>
-        ))}
-      </div>
-      </header>
+      <aside className={'nb-sidebar' + (navOpen ? ' is-open' : ' is-collapsed')} aria-label="CMS navigace">
+        <div className="nb-sidebar-head"><span className="nb-logo">Nebul<i>a</i></span><button className="nb-collapse" type="button" onClick={() => setNavOpen((open) => !open)} aria-label={navOpen ? 'Sbalit menu' : 'Rozbalit menu'} aria-expanded={navOpen}>{navOpen ? '‹' : '›'}</button></div>
+        <div className="nb-tabs" role="tablist" aria-label="Stránky CMS">
+          {cols.map((c) => <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)} title={c.label ?? c.name}><span className="nb-tab-icon" aria-hidden="true">{(c.label ?? c.name).slice(0, 1).toUpperCase()}</span><span className="nb-tab-label">{c.label ?? c.name}</span></button>)}
+        </div>
+        <div className="nb-sidebar-actions"><a className="nb-btn o nb-sm" href="/" target="_blank" rel="noreferrer"><span className="nb-tab-icon" aria-hidden="true">↗</span><span className="nb-tab-label">Ukázka webu</span></a>{n.auth && <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}><span className="nb-tab-icon" aria-hidden="true">↪</span><span className="nb-tab-label">Odhlásit</span></button>}</div>
+      </aside>
       <main className="nb-main">
         <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
         <h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1>
