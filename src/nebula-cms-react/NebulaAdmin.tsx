@@ -85,13 +85,24 @@ function AnalyticsPanel() {
 }
 
 /* ---------- Pracovní plocha ---------- */
+function collectionIcon(name: string) {
+  const key = name.toLowerCase();
+  if (key.includes('site')) return '⌂';
+  if (key.includes('navigation')) return '☰';
+  if (key.includes('work')) return '✦';
+  if (key.includes('application')) return '▣';
+  if (key.includes('pricing')) return '◇';
+  if (key.includes('review')) return '♡';
+  if (key.includes('info')) return '◈';
+  return '•';
+}
+
 function Workspace({ user }: { user: AuthUser | null }) {
   const n = useNebula();
   const cols = n.config.collections;
   const [col, setCol] = useState(cols[0]?.name ?? '');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState<Entry | null>(null);
-  const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
@@ -115,7 +126,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
     try { setEntries(await n.storage.list(col)); } catch (e) { setMsg(errText(e)); }
     setLoading(false);
   }, [col, n]);
-  useEffect(() => { setDraft(null); setQ(''); setMsg(''); load(); }, [load]);
+  useEffect(() => { setDraft(null); setMsg(''); load(); }, [load]);
 
   const photoOf = (e: Entry) => {
     const f = collection?.fields.find((x) => x.type === 'image');
@@ -175,14 +186,14 @@ function Workspace({ user }: { user: AuthUser | null }) {
     } catch (x) { setMsg(errText(x)); }
   };
 
-  const shown = q ? entries.filter((e) => title(e, first).toLowerCase().includes(q.toLowerCase())) : entries;
+  const shown = entries;
 
   return (
     <>
       <aside className={'nb-sidebar' + (navOpen ? ' is-open' : ' is-collapsed')} aria-label="CMS navigace">
         <div className="nb-sidebar-head"><span className="nb-logo">Nebul<i>a</i></span><button className="nb-collapse" type="button" onClick={() => setNavOpen((open) => !open)} aria-label={navOpen ? 'Sbalit menu' : 'Rozbalit menu'} aria-expanded={navOpen}>{navOpen ? '‹' : '›'}</button></div>
         <div className="nb-tabs" role="tablist" aria-label="Stránky CMS">
-          {cols.map((c) => <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)} title={c.label ?? c.name}><span className="nb-tab-icon" aria-hidden="true">{(c.label ?? c.name).slice(0, 1).toUpperCase()}</span><span className="nb-tab-label">{c.label ?? c.name}</span></button>)}
+          {cols.map((c) => <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)} title={c.label ?? c.name}><span className="nb-tab-icon" aria-hidden="true">{collectionIcon(c.name)}</span><span className="nb-tab-label">{c.label ?? c.name}</span></button>)}
         </div>
         <div className="nb-sidebar-actions"><a className="nb-btn o nb-sm" href="/" target="_blank" rel="noreferrer"><span className="nb-tab-icon" aria-hidden="true">↗</span><span className="nb-tab-label">Ukázka webu</span></a>{n.auth && <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}><span className="nb-tab-icon" aria-hidden="true">↪</span><span className="nb-tab-label">Odhlásit</span></button>}</div>
       </aside>
@@ -196,7 +207,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
           <>
             <div className="nb-row">
               <button className="nb-btn" onClick={startNew}>Nový záznam</button>
-              {entries.length > 4 && <input style={{ flex: 1, minWidth: 140 }} placeholder="Hledat…" value={q} onChange={(e) => setQ(e.target.value)} />}
+        
             </div>
             {loading && !entries.length && <div className="nb-msg">Načítám…</div>}
             {!loading && !shown.length && <div className="nb-card">Zatím tu nic není.</div>}
@@ -210,10 +221,8 @@ function Workspace({ user }: { user: AuthUser | null }) {
                   </span>
                 </span>
                 <span className="nb-row">
-                  {!q && <>
-                    <button className="nb-btn o nb-sm" aria-label="Posunout nahoru" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                    <button className="nb-btn o nb-sm" aria-label="Posunout dolů" disabled={i === entries.length - 1} onClick={() => move(i, 1)}>↓</button>
-                  </>}
+                  <button className="nb-btn o nb-sm" aria-label="Posunout nahoru" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                  <button className="nb-btn o nb-sm" aria-label="Posunout dolů" disabled={i === entries.length - 1} onClick={() => move(i, 1)}>↓</button>
                   <button className="nb-btn o nb-sm" onClick={() => save({ ...e, status: e.status === 'published' ? 'draft' : 'published' })}>
                     {e.status === 'published' ? 'Skrýt' : 'Publikovat'}
                   </button>
