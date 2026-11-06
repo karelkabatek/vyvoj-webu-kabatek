@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { supabase as analyticsClient } from '../lib/supabase';
 import { useNebula } from './NebulaProvider';
 import { css } from './styles';
 import { toDataUrl } from '../nebula-cms-core/image';
@@ -65,23 +66,24 @@ function Login() {
 
 function AnalyticsPanel() {
   const [range, setRange] = useState<'day' | 'week' | 'month' | 'year'>('week');
+  const [events, setEvents] = useState<Array<{ occurred_at: string; visitor_id: string; referrer: string | null }>>([]);
+  const [loading, setLoading] = useState(true);
   const labels = { day: 'Dnes', week: 'Tento týden', month: 'Tento měsíc', year: 'Tento rok' };
-  const metrics = [
-    ['Návštěvy', '0', 'Celkem návštěv'],
-    ['Noví návštěvníci', '0', 'Unikátní návštěvníci'],
-    ['Průměrná doba', '—', 'Na stránce'],
-    ['Nejčastější zdroj', '—', 'Odkud lidé přišli'],
-  ];
-  return <section className="nb-analytics" aria-labelledby="analytics-title">
-    <div className="nb-analytics-head">
-      <div><span className="nb-kicker">Přehled návštěvnosti</span><h2 id="analytics-title">Analytika webu</h2></div>
-      <div className="nb-range" role="group" aria-label="Období analytiky">
-        {(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <button key={key} className={'nb-btn o nb-sm' + (range === key ? ' active' : '')} onClick={() => setRange(key)}>{labels[key]}</button>)}
-      </div>
-    </div>
-    <div className="nb-metric-grid">{metrics.map(([label, value, note]) => <div className="nb-metric" key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></div>)}</div>
-    <div className="nb-analytics-grid"><div className="nb-analytics-card"><h3>Návštěvnost v čase</h3><div className="nb-empty-chart"><span>Data pro období „{labels[range]}“ se zobrazí po zapojení měření.</span></div></div><div className="nb-analytics-card"><h3>Odkud návštěvníci přišli</h3><div className="nb-empty-list"><span>Bez naměřených zdrojů</span></div></div></div>
-  </section>;
+  const load = useCallback(async () => {
+    setLoading(true);
+    if (!analyticsClient) { setEvents([]); setLoading(false); return; }
+    const days = range === 'day' ? 1 : range === 'week' ? 7 : range === 'month' ? 30 : 365;
+    const since = new Date(Date.now() - days * 86400000).toISOString();
+    const { data } = await analyticsClient.from('site_analytics_events').select('occurred_at,visitor_id,referrer').gte('occurred_at', since).order('occurred_at', { ascending: true }).limit(5000);
+    setEvents(data ?? []);
+    setLoading(false);
+  }, [range]);
+  useEffect(() => { load(); }, [load]);
+  const unique = new Set(events.map((event) => event.visitor_id)).size;
+  const sourceCounts = events.reduce<Record<string, number>>((acc, event) => { let source = 'Přímý vstup'; try { if (event.referrer) source = new URL(event.referrer).hostname; } catch { source = 'Ostatní'; } acc[source] = (acc[source] ?? 0) + 1; return acc; }, {});
+  const sources = Object.entries(sourceCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const metrics = [['Návštěvy', String(events.length), labels[range]], ['Noví návštěvníci', String(unique), 'Unikátní návštěvníci'], ['Průměrná doba', '—', 'Na stránce'], ['Nejčastější zdroj', sources[0]?.[0] ?? '—', 'Odkud lidé přišli']];
+  return <section className="nb-analytics" aria-labelledby="analytics-title"><div className="nb-analytics-head"><div><span className="nb-kicker">Přehled návštěvnosti</span><h2 id="analytics-title">Analytika webu</h2></div><div className="nb-range" role="group" aria-label="Období analytiky">{(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <button key={key} className={'nb-btn o nb-sm' + (range === key ? ' active' : '')} onClick={() => setRange(key)}>{labels[key]}</button>)}</div></div><div className="nb-metric-grid">{metrics.map(([label, value, note]) => <div className="nb-metric" key={label}><span>{label}</span><strong>{loading ? '…' : value}</strong><small>{note}</small></div>)}</div><div className="nb-analytics-grid"><div className="nb-analytics-card"><h3>Návštěvnost v čase</h3>{loading ? <div className="nb-empty-chart">Načítám data…</div> : <div className="nb-live-chart" aria-label={`Celkem ${events.length} návštěv`}><span style={{ height: `${Math.max(8, Math.min(100, events.length))}%` }} /></div>}</div><div className="nb-analytics-card"><h3>Odkud návštěvníci přišli</h3>{sources.length ? <div className="nb-source-list">{sources.map(([source, count]) => <div className="nb-source-row" key={source}><span>{source}</span><strong>{count}</strong></div>)}</div> : <div className="nb-empty-list">Bez naměřených zdrojů</div>}</div></div></section>;
 }
 
 /* ---------- Pracovní plocha ---------- */

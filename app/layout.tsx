@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { AnalyticsTracker } from '../src/components/AnalyticsTracker'
 
 export const metadata: Metadata = {
   title: 'Kabátek – weby a webové aplikace',
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="cs">
       <body className="antialiased">
         {children}
+        <AnalyticsTracker />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
