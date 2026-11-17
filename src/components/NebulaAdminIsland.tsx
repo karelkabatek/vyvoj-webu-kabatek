@@ -49,6 +49,7 @@ const collections: Collection[] = [
       { name: 'image', label: 'Náhled projektu', type: 'image', required: true },
       { name: 'imageAlt', label: 'Alternativní text obrázku', type: 'text', required: true },
       { name: 'category', label: 'Kategorie', type: 'select', options: ['Web', 'Webová aplikace', 'E-shop', 'Marketing'] },
+      { name: 'technologies', label: 'Použité technologie (oddělené čárkou)', type: 'textarea' },
       { name: 'link', label: 'Odkaz na projekt', type: 'text' },
       { name: 'buttonLabel', label: 'Text tlačítka', type: 'text' },
     ],
