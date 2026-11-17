@@ -1,28 +1,31 @@
-'use client'
+import { useEffect, useMemo } from 'react'
+import { createClient } from '@supabase/supabase-js'
 
-import { useEffect } from 'react'
-import { supabase } from '../lib/supabase'
-
-const visitorCookie = 'kabatek_visitor_id'
+type AnalyticsTrackerProps = { url: string; anonKey: string }
 
 function getVisitorId() {
-  const existing = document.cookie.split('; ').find((part) => part.startsWith(`${visitorCookie}=`))?.split('=')[1]
+  const name = 'kabatek_visitor_id'
+  const existing = document.cookie.split('; ').find((part) => part.startsWith(`${name}=`))?.split('=')[1]
   if (existing) return existing
   const value = crypto.randomUUID()
-  document.cookie = `${visitorCookie}=${value}; Max-Age=31536000; Path=/; SameSite=Lax`
+  document.cookie = `${name}=${value}; Max-Age=31536000; Path=/; SameSite=Lax`
   return value
 }
 
-export function AnalyticsTracker() {
+export default function AnalyticsTracker({ url, anonKey }: AnalyticsTrackerProps) {
+  const client = useMemo(() => url && anonKey ? createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }) : null, [url, anonKey])
+
   useEffect(() => {
-    if (!supabase) return
-    const visitorId = getVisitorId()
-    void supabase.from('site_analytics_events').insert({
-      path: window.location.pathname,
+    if (!client) return
+    void client.from('site_analytics_events').insert({
+      path: window.location.pathname.slice(0, 500),
       referrer: document.referrer || null,
-      visitor_id: visitorId,
+      visitor_id: getVisitorId(),
       user_agent: navigator.userAgent.slice(0, 500),
     })
-  }, [])
+  }, [client])
+
   return null
 }

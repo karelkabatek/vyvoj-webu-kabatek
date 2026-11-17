@@ -1,5 +1,6 @@
 ---
 import { readFileSync } from 'node:fs'
+import AnalyticsTracker from '../components/AnalyticsTracker'
 
 const source = readFileSync('public/kabatek.html', 'utf8')
 const cmsUrl = import.meta.env.SUPABASE_URL ?? import.meta.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
@@ -15,5 +16,6 @@ const cmsConfig = `<script>window.__CMS_SUPABASE__=${JSON.stringify({ url: cmsUr
   </head>
   <body>
     <Fragment set:html={body} />
+    <AnalyticsTracker url={cmsUrl} anonKey={cmsKey} client:load />
   </body>
 </html>

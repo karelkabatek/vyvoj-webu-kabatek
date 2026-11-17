@@ -65,25 +65,122 @@ function Login() {
 }
 
 function AnalyticsPanel() {
+  const n = useNebula();
   const [range, setRange] = useState<'day' | 'week' | 'month' | 'year'>('week');
-  const [events, setEvents] = useState<Array<{ occurred_at: string; visitor_id: string; referrer: string | null }>>([]);
+  const [events, setEvents] = useState<Array<{ occurred_at: string; visitor_id: string; referrer: string | null; path: string }>>([]);
   const [loading, setLoading] = useState(true);
-  const labels = { day: 'Dnes', week: 'Tento týden', month: 'Tento měsíc', year: 'Tento rok' };
+  const [error, setError] = useState('');
+  const labels = { day: 'Dnes', week: '7 dní', month: '30 dní', year: '12 měsíců' };
   const load = useCallback(async () => {
+    const client = (n as typeof n & { client?: NonNullable<typeof analyticsClient> }).client;
     setLoading(true);
-    if (!analyticsClient) { setEvents([]); setLoading(false); return; }
-    const days = range === 'day' ? 1 : range === 'week' ? 7 : range === 'month' ? 30 : 365;
-    const since = new Date(Date.now() - days * 86400000).toISOString();
-    const { data } = await analyticsClient.from('site_analytics_events').select('occurred_at,visitor_id,referrer').gte('occurred_at', since).order('occurred_at', { ascending: true }).limit(5000);
-    setEvents(data ?? []);
-    setLoading(false);
-  }, [range]);
-  useEffect(() => { load(); }, [load]);
+    setError('');
+    if (!client) {
+      setEvents([]);
+      setError('Databázové připojení není dostupné.');
+      setLoading(false);
+      return;
+    }
+    const now = new Date();
+    const since = new Date(now);
+    if (range === 'day') since.setHours(0, 0, 0, 0);
+    if (range === 'week') since.setDate(since.getDate() - 6);
+    if (range === 'month') since.setDate(since.getDate() - 29);
+    if (range === 'year') since.setMonth(since.getMonth() - 11, 1);
+    try {
+      const { data, error: queryError } = await client.from('site_analytics_events')
+        .select('occurred_at,visitor_id,referrer,path')
+        .gte('occurred_at', since.toISOString())
+        .order('occurred_at', { ascending: true })
+        .limit(10000);
+      if (queryError) throw queryError;
+      setEvents(data ?? []);
+    } catch (cause) {
+      setEvents([]);
+      setError(errText(cause));
+    } finally {
+      setLoading(false);
+    }
+  }, [n, range]);
+  useEffect(() => { void load(); }, [load]);
+
   const unique = new Set(events.map((event) => event.visitor_id)).size;
-  const sourceCounts = events.reduce<Record<string, number>>((acc, event) => { let source = 'Přímý vstup'; try { if (event.referrer) source = new URL(event.referrer).hostname; } catch { source = 'Ostatní'; } acc[source] = (acc[source] ?? 0) + 1; return acc; }, {});
+  const sourceCounts = events.reduce<Record<string, number>>((counts, event) => {
+    let source = 'Přímý vstup';
+    try { if (event.referrer) source = new URL(event.referrer).hostname; } catch { source = 'Ostatní'; }
+    counts[source] = (counts[source] ?? 0) + 1;
+    return counts;
+  }, {});
   const sources = Object.entries(sourceCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const metrics = [['Návštěvy', String(events.length), labels[range]], ['Noví návštěvníci', String(unique), 'Unikátní návštěvníci'], ['Průměrná doba', '—', 'Na stránce'], ['Nejčastější zdroj', sources[0]?.[0] ?? '—', 'Odkud lidé přišli']];
-  return <section className="nb-analytics" aria-labelledby="analytics-title"><div className="nb-analytics-head"><div><span className="nb-kicker">Přehled návštěvnosti</span><h2 id="analytics-title">Analytika webu</h2></div><div className="nb-range" role="group" aria-label="Období analytiky">{(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <button key={key} className={'nb-btn o nb-sm' + (range === key ? ' active' : '')} onClick={() => setRange(key)}>{labels[key]}</button>)}</div></div><div className="nb-metric-grid">{metrics.map(([label, value, note]) => <div className="nb-metric" key={label}><span>{label}</span><strong>{loading ? '…' : value}</strong><small>{note}</small></div>)}</div><div className="nb-analytics-grid"><div className="nb-analytics-card"><h3>Návštěvnost v čase</h3>{loading ? <div className="nb-empty-chart">Načítám data…</div> : <div className="nb-live-chart" aria-label={`Celkem ${events.length} návštěv`}><span style={{ height: `${Math.max(8, Math.min(100, events.length))}%` }} /></div>}</div><div className="nb-analytics-card"><h3>Odkud návštěvníci přišli</h3>{sources.length ? <div className="nb-source-list">{sources.map(([source, count]) => <div className="nb-source-row" key={source}><span>{source}</span><strong>{count}</strong></div>)}</div> : <div className="nb-empty-list">Bez naměřených zdrojů</div>}</div></div></section>;
+  const pageCounts = Object.entries(events.reduce<Record<string, number>>((counts, event) => {
+    counts[event.path] = (counts[event.path] ?? 0) + 1;
+    return counts;
+  }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const bucketCount = range === 'day' ? 12 : range === 'year' ? 12 : range === 'month' ? 30 : 7;
+  const chartData = Array.from({ length: bucketCount }, (_, index) => {
+    const start = new Date();
+    if (range === 'day') {
+      start.setHours(index * 2, 0, 0, 0);
+      const end = new Date(start);
+      end.setHours(end.getHours() + 2);
+      return { label: `${String(index * 2).padStart(2, '0')}:00`, count: events.filter((event) => new Date(event.occurred_at) >= start && new Date(event.occurred_at) < end).length };
+    }
+    if (range === 'year') {
+      start.setMonth(start.getMonth() - (11 - index), 1);
+      const end = new Date(start);
+      end.setMonth(end.getMonth() + 1);
+      return { label: start.toLocaleDateString('cs-CZ', { month: 'short' }), count: events.filter((event) => new Date(event.occurred_at) >= start && new Date(event.occurred_at) < end).length };
+    }
+    const daysBack = (range === 'month' ? 29 : 6) - index;
+    start.setDate(start.getDate() - daysBack);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    return { label: range === 'month' ? String(start.getDate()) : start.toLocaleDateString('cs-CZ', { weekday: 'short' }), count: events.filter((event) => new Date(event.occurred_at) >= start && new Date(event.occurred_at) < end).length };
+  });
+  const maxCount = Math.max(1, ...chartData.map((point) => point.count));
+  const metrics = [
+    { label: 'Zobrazení stránek', value: events.length.toLocaleString('cs-CZ'), note: labels[range], tone: 'orange', mark: '↗' },
+    { label: 'Unikátní návštěvníci', value: unique.toLocaleString('cs-CZ'), note: 'za vybrané období', tone: 'green', mark: '◎' },
+    { label: 'Nejnavštěvovanější', value: pageCounts[0]?.[0] ?? '—', note: pageCounts[0] ? `${pageCounts[0][1]} zobrazení` : 'zatím bez dat', tone: 'blue', mark: '⌂' },
+    { label: 'Hlavní zdroj', value: sources[0]?.[0] ?? '—', note: sources[0] ? `${sources[0][1]} návštěv` : 'zatím bez dat', tone: 'violet', mark: '◉' },
+  ];
+
+  return (
+    <section className="nb-dashboard" aria-labelledby="analytics-title">
+      <header className="nb-dashboard-head">
+        <div><span className="nb-kicker">Přehled webu</span><h1 id="analytics-title">Analytika</h1><p>Co se právě děje na vašem webu.</p></div>
+        <div className="nb-dashboard-controls">
+          <div className="nb-range" role="group" aria-label="Období analytiky">
+            {(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <button type="button" key={key} className={'nb-btn o nb-sm' + (range === key ? ' active' : '')} aria-pressed={range === key} onClick={() => setRange(key)}>{labels[key]}</button>)}
+          </div>
+          <button className="nb-btn o nb-sm nb-refresh" type="button" onClick={() => void load()} disabled={loading}>↻ <span>{loading ? 'Načítám…' : 'Obnovit'}</span></button>
+        </div>
+      </header>
+      {error && <div className="nb-analytics-error" role="alert">Analytická data se nepodařilo načíst: {error}</div>}
+      <div className="nb-metric-grid">
+        {metrics.map((metric) => <article className="nb-metric" key={metric.label}><span className={`nb-metric-icon ${metric.tone}`} aria-hidden="true">{metric.mark}</span><div className="nb-metric-copy"><span>{metric.label}</span><strong title={metric.value}>{loading ? '…' : metric.value}</strong><small>{metric.note}</small></div></article>)}
+      </div>
+      <div className="nb-analytics-grid">
+        <section className="nb-analytics-card nb-chart-card" aria-labelledby="traffic-chart-title">
+          <div className="nb-card-heading"><div><h2 id="traffic-chart-title">Návštěvnost</h2><p>{events.length.toLocaleString('cs-CZ')} zobrazení v období</p></div><span className="nb-chart-key"><i /> Zobrazení</span></div>
+          {loading ? <div className="nb-empty-chart">Načítám data…</div> : <div className="nb-chart" role="img" aria-label={`Návštěvnost: ${events.length} zobrazení stránek za ${labels[range].toLowerCase()}`}>
+            <div className="nb-chart-y"><span>{maxCount}</span><span>{Math.round(maxCount / 2)}</span><span>0</span></div>
+            <div className="nb-chart-bars">{chartData.map((point, index) => <div className="nb-chart-column" key={`${point.label}-${index}`}><div className="nb-chart-track"><span className="nb-chart-bar" style={{ height: `${point.count ? Math.max(6, point.count / maxCount * 100) : 2}%` }} title={`${point.count} zobrazení`} /></div><small>{point.label}</small></div>)}</div>
+          </div>}
+        </section>
+        <section className="nb-analytics-card" aria-labelledby="sources-title"><div className="nb-card-heading"><div><h2 id="sources-title">Zdroje návštěv</h2><p>Odkud lidé přicházejí</p></div><span className="nb-card-mark" aria-hidden="true">↗</span></div>
+          {loading ? <div className="nb-empty-list">Načítám data…</div> : sources.length ? <div className="nb-source-list">{sources.map(([source, count]) => <div className="nb-source-row" key={source}><span className="nb-source-dot" aria-hidden="true" /><span className="nb-source-name">{source}</span><strong>{count.toLocaleString('cs-CZ')}</strong></div>)}</div> : <div className="nb-empty-list">Zatím tu nejsou žádné návštěvy</div>}
+        </section>
+      </div>
+      <div className="nb-analytics-grid nb-bottom-grid">
+        <section className="nb-analytics-card nb-pages-card" aria-labelledby="pages-title"><div className="nb-card-heading"><div><h2 id="pages-title">Nejnavštěvovanější stránky</h2><p>Počet zobrazení podle cesty</p></div></div>
+          {loading ? <div className="nb-empty-list">Načítám data…</div> : pageCounts.length ? <div className="nb-page-table"><div className="nb-page-row nb-page-head"><span>Stránka</span><span>Zobrazení</span></div>{pageCounts.map(([path, count]) => <div className="nb-page-row" key={path}><span><i aria-hidden="true">⌂</i>{path}</span><strong>{count.toLocaleString('cs-CZ')}</strong></div>)}</div> : <div className="nb-empty-list">Zatím tu nejsou žádné návštěvy</div>}
+        </section>
+        <section className="nb-analytics-card nb-live-card"><div className="nb-card-heading"><div><h2>Živý přehled</h2><p>Aktivita ve zvoleném období</p></div><span className="nb-live-indicator"><i /> Přehled</span></div><strong className="nb-live-total">{loading ? '…' : unique.toLocaleString('cs-CZ')}</strong><span className="nb-live-label">unikátních návštěvníků</span><div className="nb-live-foot"><span>Zobrazení stránek</span><strong>{loading ? '…' : events.length.toLocaleString('cs-CZ')}</strong></div></section>
+      </div>
+    </section>
+  );
 }
 
 /* ---------- Pracovní plocha ---------- */
@@ -200,8 +297,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
         <div className="nb-sidebar-actions"><a className="nb-btn o nb-sm" href="/" target="_blank" rel="noreferrer"><span className="nb-tab-icon" aria-hidden="true">↗</span><span className="nb-tab-label">Ukázka webu</span></a>{n.auth && <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}><span className="nb-tab-icon" aria-hidden="true">↪</span><span className="nb-tab-label">Odhlásit</span></button>}</div>
       </aside>
       <main className="nb-main">
-        <div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div>
-        <h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1>
+        {col !== 'site' && <><div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div><h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1></>}
 
         {msg && <div className="nb-msg" role="status">{msg}</div>}
 
