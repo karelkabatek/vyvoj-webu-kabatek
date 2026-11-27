@@ -1,0 +1,16 @@
+---
+// Anonymní měření návštěvnosti (bez cookies). Vlož jednou do layoutu webu: <Track />
+const url = import.meta.env.PUBLIC_SUPABASE_URL, key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY, site = import.meta.env.PUBLIC_NEBULA_SITE_ID;
+---
+<script define:vars={{ url, key, site }}>
+  (function () {
+    if (navigator.doNotTrack === '1' || location.pathname.startsWith('/admin')) return;
+    var v; try { v = sessionStorage.getItem('nb_v') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+      sessionStorage.setItem('nb_v', v); } catch (e) { v = null; }
+    fetch(url + '/rest/v1/page_events', {
+      method: 'POST', keepalive: true,
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ site_id: site, path: location.pathname, referrer: document.referrer || null, visitor: v })
+    }).catch(function () {});
+  })();
+</script>

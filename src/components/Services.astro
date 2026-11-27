@@ -1,0 +1,23 @@
+---
+// Veřejná komponenta – vzhled si u každého zákazníka přepíšeš. Data jsou stále stejná.
+import { getServices, mediaUrl } from '../lib/content';
+import { supabase } from '../lib/supabase';
+const { title = 'Služby' } = Astro.props;
+const services = await getServices();
+const { data: media } = await supabase.from('media').select('id,path').in('id', services.map(s => s.image_id).filter(Boolean));
+const img = (id: string) => mediaUrl(media?.find(m => m.id === id)?.path);
+---
+<section class="nb-services">
+  <h2>{title}</h2>
+  <div class="grid">
+    {services.map(s => (
+      <article>
+        {s.image_id && <img src={img(s.image_id)} alt={s.title} loading="lazy" />}
+        <h3>{s.title}</h3>
+        {s.subtitle && <p class="sub">{s.subtitle}</p>}
+        {s.body && <p>{s.body}</p>}
+        {s.price && <strong>{s.price}</strong>}
+      </article>
+    ))}
+  </div>
+</section>

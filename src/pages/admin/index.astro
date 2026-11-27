@@ -1,0 +1,19 @@
+---
+// ➜ Stránka /admin se vykresluje v layoutu HOSTITELSKÉHO webu, aby admin zdědil jeho fonty a barvy.
+// Nahraď import níže layoutem webu zákazníka (nebo importuj jen jeho globální CSS).
+import NebulaAdmin from '../../admin/NebulaAdmin';
+// import Layout from '../../layouts/BaseLayout.astro';   // ← layout webu (bez headeru/patičky, pokud to jde)
+// import '../../styles/global.css';                       // ← případně jen globální CSS webu
+---
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Administrace</title>
+    <!-- Pokud web nepoužívá import CSS výše, vlož sem <link> na jeho fonty a stylesheet -->
+  </head>
+  <body style="margin:0">
+    <NebulaAdmin client:only="react" />
+  </body>
+</html>

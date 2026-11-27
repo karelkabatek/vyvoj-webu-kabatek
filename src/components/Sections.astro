@@ -1,0 +1,12 @@
+---
+// Vykreslí sekce stránky z DB. Nový typ sekce = nový case + pole v PagesModule.SECTION_TYPES.
+import Services from './Services.astro';
+const { sections = [] } = Astro.props;
+---
+{sections.filter(s => s.visible).map(s => (
+  s.type === 'hero' ? <section class="hero"><h1>{s.data.title}</h1><p>{s.data.subtitle}</p>{s.data.cta && <a href={s.data.href}>{s.data.cta}</a>}</section>
+  : s.type === 'text' ? <section><h2>{s.data.title}</h2><p>{s.data.body}</p></section>
+  : s.type === 'services' ? <Services title={s.data.title} />
+  : s.type === 'cta' ? <section class="cta"><h2>{s.data.title}</h2><a href={s.data.href}>{s.data.cta}</a></section>
+  : null
+))}
