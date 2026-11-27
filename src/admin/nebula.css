@@ -1,12 +1,12 @@
-/* Nebula – panel. Barvy, písmo a zaoblení přicházejí z hostitelského webu přes --nb-* (nastavuje src/lib/theme.ts).
-   Níže jsou jen výchozí hodnoty, dokud se motiv nenačte, a odvozené tokeny. Nic dalšího se nemusí ručně barvit. */
-:where(.nb){--nb-bg:#fff;--nb-ink:#17181a;--nb-acc:#2f5bff;--nb-accink:#fff;--nb-font:system-ui,sans-serif;--nb-display:var(--nb-font);--nb-r:14px}
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap');
+/* Nebula – panel ve stylu Taxee. */
+:where(.nb){--nb-bg:#12110e;--nb-ink:#f4efe6;--nb-acc:#ff5b2e;--nb-accink:#fff;--nb-font:'Bricolage Grotesque',system-ui,sans-serif;--nb-display:var(--nb-font);--nb-r:14px}
 .nb{
-  --nb-card:color-mix(in srgb,var(--nb-bg) 93%,var(--nb-ink));
-  --nb-line:color-mix(in srgb,var(--nb-ink) 18%,transparent);
-  --nb-mut:color-mix(in srgb,var(--nb-ink) 62%,var(--nb-bg));
-  --nb-chip:color-mix(in srgb,var(--nb-ink) 8%,transparent);
-  --nb-ok:#2fa56a;--nb-bad:#e5533a;--nb-warn:#e0a020;
+  --nb-card:#1d1b16;
+  --nb-line:#f4efe633;
+  --nb-mut:#a29d90;
+  --nb-chip:#f4efe614;
+  --nb-ok:#3fb37c;--nb-bad:#ff5b2e;--nb-warn:#ffb13b;
   --nb-rl:calc(var(--nb-r) * 1.6);
   min-height:100vh;background:var(--nb-bg);color:var(--nb-ink);font:15px/1.5 var(--nb-font);
   padding:10px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));

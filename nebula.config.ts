@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Nebula – konfigurace pro konkrétní web. Jediný soubor, který u zákazníka měníš.
-// Barvy, písmo a zaoblení administrace se ve výchozím stavu ČTOU Z HOSTITELSKÉHO WEBU.
+// Administrace používá tmavý motiv Taxee: inkoustové plochy, teplý text a oranžový akcent.
 // ─────────────────────────────────────────────────────────────────────────────
 export type NebulaConfig = {
   siteId: string;
@@ -21,8 +21,8 @@ export const config: NebulaConfig = {
   siteId: import.meta.env.PUBLIC_NEBULA_SITE_ID as string,
   brand: 'nebula',
   theme: {
-    mode: 'inherit',
-    scheme: 'auto',
+    mode: 'manual',
+    scheme: 'dark',
     vars: {
       bg: ['--bg', '--background', '--color-bg', '--color-background', '--c-bg', '--paper', '--surface'],
       ink: ['--ink', '--text', '--foreground', '--color-text', '--color-fg', '--c-text', '--fg'],
@@ -31,6 +31,12 @@ export const config: NebulaConfig = {
       font: ['--font', '--font-body', '--font-sans', '--font-family'],
       display: ['--font-display', '--font-heading', '--font-title'],
     },
-    manual: {},
+    manual: {
+      bg: '#12110e',
+      ink: '#f4efe6',
+      accent: '#ff5b2e',
+      font: '"Bricolage Grotesque",system-ui,sans-serif',
+      radius: '14px',
+    },
   },
 };

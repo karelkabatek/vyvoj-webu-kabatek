@@ -9,6 +9,7 @@ export default defineConfig({
     allowedDomains: [{}],
   },
   vite: {
+    envPrefix: ['PUBLIC_', 'NEXT_PUBLIC_'],
     server: {
       cors: true,
       allowedHosts: true,

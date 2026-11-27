@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { supabase as analyticsClient } from '../lib/supabase';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { useNebula } from './NebulaProvider';
 import { css } from './styles';
 import { toDataUrl } from '../nebula-cms-core/image';
@@ -72,7 +72,7 @@ function AnalyticsPanel() {
   const [error, setError] = useState('');
   const labels = { day: 'Dnes', week: '7 dní', month: '30 dní', year: '12 měsíců' };
   const load = useCallback(async () => {
-    const client = (n as typeof n & { client?: NonNullable<typeof analyticsClient> }).client;
+    const client = (n as typeof n & { client?: SupabaseClient }).client;
     setLoading(true);
     setError('');
     if (!client) {
@@ -205,6 +205,15 @@ function Workspace({ user }: { user: AuthUser | null }) {
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileNavOpen]);
   const collection = cols.find((c) => c.name === col);
   const first = collection?.fields[0]?.name;
   const sectionCopy: Record<string, { title: string; accent: string; lead: string }> = {
@@ -289,14 +298,23 @@ function Workspace({ user }: { user: AuthUser | null }) {
 
   return (
     <>
-      <aside className={'nb-sidebar' + (navOpen ? ' is-open' : ' is-collapsed')} aria-label="CMS navigace">
+      <aside id="nb-sidebar" className={'nb-sidebar' + (navOpen ? '' : ' is-collapsed') + (mobileNavOpen ? ' mobile-open' : '')} aria-label="CMS navigace">
         <div className="nb-sidebar-head"><span className="nb-logo">Nebul<i>a</i></span><button className="nb-collapse" type="button" onClick={() => setNavOpen((open) => !open)} aria-label={navOpen ? 'Sbalit menu' : 'Rozbalit menu'} aria-expanded={navOpen}>{navOpen ? '‹' : '›'}</button></div>
-        <div className="nb-tabs" role="tablist" aria-label="Stránky CMS">
-          {cols.map((c) => <button key={c.name} className="nb-tab" aria-current={c.name === col} onClick={() => setCol(c.name)} title={c.label ?? c.name}><span className="nb-tab-icon" aria-hidden="true">{collectionIcon(c.name)}</span><span className="nb-tab-label">{c.label ?? c.name}</span></button>)}
-        </div>
-        <div className="nb-sidebar-actions"><a className="nb-btn o nb-sm" href="/" target="_blank" rel="noreferrer"><span className="nb-tab-icon" aria-hidden="true">↗</span><span className="nb-tab-label">Ukázka webu</span></a>{n.auth && <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}><span className="nb-tab-icon" aria-hidden="true">↪</span><span className="nb-tab-label">Odhlásit</span></button>}</div>
+        <nav className="nb-tabs" aria-label="Stránky CMS">
+          {cols.map((c) => <button key={c.name} className="nb-tab" aria-current={c.name === col ? 'page' : undefined} onClick={() => { setCol(c.name); setMobileNavOpen(false); }} title={c.label ?? c.name}><span className="nb-tab-icon" aria-hidden="true">{collectionIcon(c.name)}</span><span className="nb-tab-label">{c.label ?? c.name}</span></button>)}
+        </nav>
+        <div className="nb-sidebar-actions">{n.auth && <button className="nb-btn o nb-sm" onClick={() => n.auth!.signOut()} title={user?.email}><span className="nb-tab-icon" aria-hidden="true">↪</span><span className="nb-tab-label">Odhlásit</span></button>}</div>
       </aside>
+      <button type="button" className={'nb-scrim' + (mobileNavOpen ? ' is-visible' : '')} aria-label="Zavřít navigaci" onClick={() => setMobileNavOpen(false)} />
       <main className="nb-main">
+        <header className="nb-topbar">
+          <button type="button" className="nb-menu-trigger" aria-label="Otevřít menu" aria-controls="nb-sidebar" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(true)}>☰</button>
+          <span className="nb-topbar-brand">Nebul<i>a</i></span>
+          <div className="nb-topbar-spacer" />
+          <a className="nb-btn o nb-sm nb-web-link" href="/" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span><span>Ukázka webu</span></a>
+          {col !== 'site' && !draft && <button type="button" className="nb-btn nb-sm nb-new-entry" onClick={startNew}>+ <span className="nb-new-entry-label">Nový záznam</span></button>}
+          {n.auth && <span className="nb-avatar" title={user?.email ?? 'Správce'} aria-label={'Přihlášený správce' + (user?.email ? `: ${user.email}` : '')}>{user?.email?.slice(0, 2).toUpperCase() ?? 'KB'}</span>}
+        </header>
         {col !== 'site' && <><div className="nb-stat"><span className="nb-chip">Edith připravena</span><span className="nb-chip">Taxee připraveno</span></div><h1 className="nb-heading">{copy.title}<br /><span>{copy.accent}</span></h1></>}
 
         {msg && <div className="nb-msg" role="status">{msg}</div>}
