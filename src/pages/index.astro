@@ -1,8 +1,6 @@
 ---
-import { readFileSync } from 'node:fs'
+import source from '../assets/kabatek.html?raw'
 import AnalyticsTracker from '../components/AnalyticsTracker'
-
-const source = readFileSync('public/kabatek.html', 'utf8')
 const cmsUrl = import.meta.env.SUPABASE_URL ?? import.meta.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 const cmsKey = import.meta.env.SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.SUPABASE_ANON_KEY ?? import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ''
 const head = source.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? ''
