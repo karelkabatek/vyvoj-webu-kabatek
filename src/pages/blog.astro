@@ -1,6 +1,6 @@
 ---
-import BlogLayout from '../../components/BlogLayout.astro';
-import { formatBlogDate, getBlogArticles } from '../../lib/blog';
+import BlogLayout from '../components/BlogLayout.astro';
+import { formatBlogDate, getBlogArticles } from '../lib/blog';
 
 const articles = await getBlogArticles();
 const featured = articles[0];
