@@ -58,22 +58,29 @@ export default function CrudModule({ siteId, table, fields, titleKey, sortable }
     setEdit({ ...edit, [key]: data?.id });
   };
 
+  const isBlog = table === 'posts';
+
   return (
-    <div className="nb-split">
-      <div>
-        <div className="nb-row">
-          <h2>Seznam</h2>
-          <button className="nb-btn nb-p" onClick={() => setEdit({})}>+ Přidat</button>
+    <div className={isBlog ? 'nb-blog' : 'nb-split'}>
+      <div className={isBlog ? 'nb-blog-list' : undefined}>
+        <div className="nb-row nb-list-heading">
+          <h2>{isBlog ? 'Vaše příběhy' : 'Seznam'}</h2>
+          <button className="nb-btn nb-p" onClick={() => setEdit({})}>{isBlog ? '+ Nový příspěvek' : '+ Přidat'}</button>
         </div>
-        {rows.length === 0 && <p className="nb-mut">Zatím tu nic není. Přidej první položku.</p>}
+        {rows.length === 0 && <div className={isBlog ? 'nb-blog-empty' : undefined}><p className="nb-mut">{isBlog ? 'Zatím tu nic není.' : 'Zatím tu nic není. Přidej první položku.'}</p></div>}
         {rows.map((r, i) => (
-          <div className="nb-item" key={r.id}>
+          <div className={isBlog ? 'nb-item nb-blog-item' : 'nb-item'} key={r.id}>
             {sortable && <span className="nb-col">
               <button onClick={() => move(i, -1)} aria-label="Nahoru">▲</button>
               <button onClick={() => move(i, 1)} aria-label="Dolů">▼</button></span>}
-            <b style={{ flex: 1 }}>{r[titleKey]}</b>
-            <button className="nb-btn nb-sm" onClick={() => setEdit(r)}>Upravit</button>
-            <button className="nb-btn nb-sm" onClick={() => remove(r.id)}>Smazat</button>
+            <div className={isBlog ? 'nb-blog-item-title' : undefined}>
+              <b>{r[titleKey] || 'Bez názvu'}</b>
+              {isBlog && <span className={'nb-tag nb-blog-state ' + (r.state === 'published' ? 'is-published' : '')}>{r.state === 'published' ? 'Publikováno' : r.state === 'archived' ? 'Archivováno' : 'Koncept'}</span>}
+            </div>
+            <div className="nb-blog-actions">
+              <button className="nb-btn nb-sm" onClick={() => setEdit(r)}>Upravit</button>
+              <button className="nb-btn nb-sm" onClick={() => remove(r.id)}>Smazat</button>
+            </div>
           </div>
         ))}
       </div>

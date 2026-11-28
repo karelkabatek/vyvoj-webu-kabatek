@@ -66,7 +66,7 @@ export default function NebulaAdmin({ siteId = config.siteId, brand = config.bra
   const mod = visible.find(m => m.key === cur) ?? visible[0];
 
   return (
-    <div className="nb" ref={root}>
+    <div className={'nb' + (mod.key === 'blog' ? ' blog-view' : '')} ref={root}>
       <div className={'nb-shell' + (mini ? ' mini' : '')}>
         <aside className={'nb-side' + (open ? ' open' : '')} id="nb-side" aria-label="Hlavní navigace">
           <div className="nb-sbrand"><span className="nb-brand"><span>{brand[0]}</span><span className="lb">{brand.slice(1)}</span><i>.</i></span></div>
