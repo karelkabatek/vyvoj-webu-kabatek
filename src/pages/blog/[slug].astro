@@ -1,0 +1,37 @@
+---
+import BlogLayout from '../../components/BlogLayout.astro';
+import { formatBlogDate, getBlogArticle } from '../../lib/blog';
+
+const article = await getBlogArticle(Astro.params.slug ?? '');
+if (!article) return Astro.redirect('/blog');
+const description = article.excerpt || article.title;
+const date = formatBlogDate(article.publishedAt);
+---
+<BlogLayout title={article.title} description={description} canonical={`/blog/${article.slug}`} image={article.coverImage}>
+  <main class="article-page">
+    <article>
+      <a class="article-back" href="/blog"><span aria-hidden="true">←</span> Všechny články</a>
+      <header class="article-header">
+        <div class="article-tags">
+          <span class="blog-kicker">{article.category || 'Blog'}</span>
+          <span class="article-reading">{article.readingMinutes} min čtení</span>
+        </div>
+        <h1>{article.title}</h1>
+        <p class="article-excerpt">{article.excerpt}</p>
+        <div class="article-byline">
+          <span class="article-avatar" aria-hidden="true">K</span>
+          <span>{article.author || 'Tým Kabátek'}</span>
+          {date && <time datetime={article.publishedAt}>{date}</time>}
+        </div>
+      </header>
+      {article.coverImage && <figure class="article-cover"><img src={article.coverImage} alt={article.coverImageAlt || article.title} fetchpriority="high" /><figcaption>{article.coverImageAlt}</figcaption></figure>}
+      <div class="article-content blog-prose" set:html={article.bodyHtml} />
+      <footer class="article-end"><span>To byl článek od Kabátku.</span><a href="/blog">Další inspirace <span aria-hidden="true">↗</span></a></footer>
+    </article>
+  </main>
+</BlogLayout>
+
+<style>
+  .article-page{max-width:1000px;margin:0 auto;padding:clamp(34px,6vw,70px) clamp(20px,5vw,64px) 100px}.article-back{display:inline-flex;align-items:center;gap:9px;margin-bottom:42px;color:var(--blog-muted);font-weight:600;text-decoration:none}.article-back:hover{color:var(--blog-accent)}.article-header{max-width:850px;margin:0 auto 40px;text-align:center}.article-tags{display:flex;justify-content:center;align-items:center;gap:16px}.article-reading{color:var(--blog-muted);font-size:.82rem}.article-header h1{margin:22px 0;font-size:clamp(2.8rem,7.5vw,5.8rem);line-height:.96;letter-spacing:-.075em}.article-excerpt{max-width:680px;margin:0 auto;color:var(--blog-muted);font-size:clamp(1.05rem,2.2vw,1.3rem)}.article-byline{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:28px;color:var(--blog-muted);font-size:.85rem}.article-byline time::before{content:"·";margin-right:12px;color:var(--blog-accent)}.article-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blog-accent);color:#fff;font-weight:800}.article-cover{margin:0 auto 52px;overflow:hidden;border-radius:22px;background:color-mix(in srgb,var(--blog-accent) 15%,var(--blog-bg))}.article-cover img{display:block;width:100%;max-height:620px;object-fit:cover}.article-cover figcaption{padding:9px 14px;color:var(--blog-muted);font-size:.75rem}.article-content{max-width:700px;margin:0 auto}.article-end{display:flex;justify-content:space-between;gap:20px;align-items:center;max-width:700px;margin:62px auto 0;padding-top:22px;border-top:1px solid var(--blog-line);color:var(--blog-muted);font-size:.9rem}.article-end a{color:var(--blog-accent);font-weight:700;text-decoration:none}
+  @media(max-width:580px){.article-page{padding-top:32px;padding-bottom:68px}.article-back{margin-bottom:32px}.article-header{margin-bottom:28px}.article-header h1{font-size:clamp(2.5rem,13vw,4rem)}.article-cover{margin-bottom:34px;border-radius:16px}.article-end{align-items:flex-start;flex-direction:column;margin-top:42px}}
+</style>

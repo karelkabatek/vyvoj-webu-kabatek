@@ -1,0 +1,80 @@
+---
+import BlogLayout from '../../components/BlogLayout.astro';
+import { formatBlogDate, getBlogArticles } from '../../lib/blog';
+
+const articles = await getBlogArticles();
+const featured = articles[0];
+const latest = articles.slice(1);
+const description = 'Články, postřehy a praktické tipy ze světa webů, digitálních produktů a podnikání.';
+---
+<BlogLayout title="Blog a aktuality" description={description} canonical="/blog">
+  <main class="blog-index">
+    <section class="blog-intro" aria-labelledby="blog-title">
+      <span class="blog-kicker">Blog a aktuality</span>
+      <h1 id="blog-title">Nápady, které<br /><span>posouvají web dál.</span></h1>
+      <p>Praktické postřehy o webech, digitálních produktech a o tom, jak dělat věci jednodušeji.</p>
+    </section>
+
+    {featured ? (
+      <section class="blog-featured" aria-label="Nejnovější článek">
+        <a class="blog-featured-image" href={`/blog/${featured.slug}`} aria-label={`Přečíst článek: ${featured.title}`}>
+          {featured.coverImage
+            ? <img src={featured.coverImage} alt={featured.coverImageAlt || featured.title} loading="eager" />
+            : <span class="blog-featured-art" aria-hidden="true"><b>nápad<br />v pohybu<span>.</span></b><i>k</i></span>}
+        </a>
+        <div class="blog-featured-copy">
+          <span class="blog-kicker">{featured.category || 'Ze zákulisí'}</span>
+          <h2><a href={`/blog/${featured.slug}`}>{featured.title}</a></h2>
+          <p>{featured.excerpt}</p>
+          <div class="blog-meta">
+            <time datetime={featured.publishedAt}>{formatBlogDate(featured.publishedAt)}</time>
+            {featured.author && <span>{featured.author}</span>}
+            <span>{featured.readingMinutes} min čtení</span>
+          </div>
+          <a class="blog-button" href={`/blog/${featured.slug}`}>Přečíst článek <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    ) : (
+      <section class="blog-empty" aria-live="polite">
+        <span class="blog-empty-mark" aria-hidden="true">+</span>
+        <h2>První článek už se chystá.</h2>
+        <p>Brzy tu najdete nové nápady a poznatky z naší práce.</p>
+        <a href="/" class="blog-button">Zpět na úvodní stránku</a>
+      </section>
+    )}
+
+    {latest.length > 0 && (
+      <section class="blog-latest" aria-labelledby="latest-title">
+        <div class="blog-section-head"><div><span class="blog-kicker">Další inspirace</span><h2 id="latest-title">Nejnovější články</h2></div><span class="blog-count">{String(articles.length).padStart(2, '0')} článků</span></div>
+        <div class="blog-grid">
+          {latest.map((article) => (
+            <article class="blog-card">
+              <a class="blog-card-image" href={`/blog/${article.slug}`} tabindex="-1" aria-hidden="true">
+                {article.coverImage
+                  ? <img src={article.coverImage} alt="" loading="lazy" />
+                  : <span class="blog-card-art" aria-hidden="true">{article.category || 'Kabátek'}</span>}
+              </a>
+              <div class="blog-card-content">
+                <div class="blog-meta"><span>{article.category || 'Článek'}</span><time datetime={article.publishedAt}>{formatBlogDate(article.publishedAt)}</time></div>
+                <h3><a href={`/blog/${article.slug}`}>{article.title}</a></h3>
+                <p>{article.excerpt}</p>
+                <a class="blog-read-more" href={`/blog/${article.slug}`}>Číst dál <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</BlogLayout>
+
+<style>
+  .blog-index{max-width:1160px;margin:0 auto;padding:clamp(52px,8vw,106px) clamp(20px,5vw,64px) 100px}
+  .blog-intro{max-width:860px;margin-bottom:58px}.blog-intro h1{margin:20px 0 22px;font-size:clamp(3rem,8vw,6.4rem);line-height:.94;letter-spacing:-.075em;font-weight:800}.blog-intro h1 span{color:var(--blog-accent)}.blog-intro>p{max-width:540px;margin:0;color:var(--blog-muted);font-size:clamp(1rem,2vw,1.2rem)}
+  .blog-featured{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:clamp(24px,5vw,64px);align-items:center;padding:20px;border:1px solid var(--blog-line);border-radius:26px;background:var(--blog-card);box-shadow:0 20px 70px #24180c0a}.blog-featured-image{display:block;min-height:360px;overflow:hidden;border-radius:18px;background:linear-gradient(140deg,#ffb879,#ff5b2e 58%,#59200e)}.blog-featured-image img{display:block;width:100%;height:100%;min-height:360px;max-height:500px;object-fit:cover}.blog-featured-art{position:relative;display:grid;place-items:center;min-height:360px;overflow:hidden;color:#fff}.blog-featured-art::before,.blog-featured-art::after{position:absolute;content:"";border:1px solid #ffffff35;border-radius:50%;width:64%;aspect-ratio:1;transform:rotate(-25deg)}.blog-featured-art::after{width:45%;transform:rotate(28deg)}.blog-featured-art b{z-index:1;font-size:clamp(2.5rem,5vw,4.5rem);line-height:.9;letter-spacing:-.07em}.blog-featured-art b span{color:#ffdc8a}.blog-featured-art i{position:absolute;right:9%;bottom:2%;font-size:8rem;font-style:normal;font-weight:800;line-height:1;color:#ffffff24}
+  .blog-featured-copy{padding:10px clamp(4px,2vw,24px) 10px 0}.blog-featured-copy h2{margin:16px 0;font-size:clamp(2rem,4vw,3.6rem);line-height:.98;letter-spacing:-.06em}.blog-featured-copy h2 a{text-decoration:none}.blog-featured-copy>p{margin:0 0 22px;color:var(--blog-muted);font-size:1.05rem}.blog-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:22px;color:var(--blog-muted);font-size:.8rem}.blog-meta>*+*::before{content:"·";margin-right:16px;color:var(--blog-accent);font-weight:800}.blog-featured-copy .blog-button{margin-top:8px}
+  .blog-latest{padding-top:92px}.blog-section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}.blog-section-head h2{margin:8px 0 0;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.055em}.blog-count{color:var(--blog-muted);font-size:.85rem}.blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.blog-card{overflow:hidden;border:1px solid var(--blog-line);border-radius:20px;background:var(--blog-card);transition:transform .2s,border-color .2s}.blog-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--blog-accent) 50%,var(--blog-line))}.blog-card-image{display:block;height:205px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--blog-accent) 25%,var(--blog-card)),color-mix(in srgb,var(--blog-ink) 12%,var(--blog-bg)))}.blog-card-image img{width:100%;height:100%;object-fit:cover}.blog-card-art{display:grid;place-items:center;width:100%;height:100%;color:var(--blog-accent);font-size:1.4rem;font-weight:800;letter-spacing:-.04em}.blog-card-content{padding:20px}.blog-card-content .blog-meta{justify-content:space-between;margin-bottom:10px;font-size:.75rem}.blog-card-content .blog-meta>*+*::before{content:none}.blog-card h3{margin:0 0 10px;font-size:1.35rem;line-height:1.08;letter-spacing:-.04em}.blog-card h3 a{text-decoration:none}.blog-card p{min-height:3.2em;margin:0;color:var(--blog-muted);font-size:.92rem}.blog-read-more{display:inline-flex;gap:8px;margin-top:17px;color:var(--blog-accent);font-weight:700;text-decoration:none}.blog-read-more span{transition:transform .2s}.blog-read-more:hover span{transform:translateX(4px)}
+  .blog-empty{display:grid;justify-items:start;max-width:720px;padding:clamp(28px,6vw,62px);border:1px solid var(--blog-line);border-radius:24px;background:var(--blog-card)}.blog-empty-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--blog-accent) 14%,var(--blog-card));color:var(--blog-accent);font-size:1.8rem}.blog-empty h2{margin:20px 0 8px;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.055em}.blog-empty p{margin:0 0 22px;color:var(--blog-muted)}
+  @media(max-width:860px){.blog-featured{grid-template-columns:1fr}.blog-featured-image,.blog-featured-image img,.blog-featured-art{min-height:300px}.blog-featured-copy{padding:8px 6px 10px}.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:580px){.blog-index{padding-top:54px;padding-bottom:72px}.blog-intro{margin-bottom:36px}.blog-intro h1{font-size:clamp(2.8rem,15vw,4.5rem)}.blog-featured{padding:12px;gap:18px;border-radius:20px}.blog-featured-image,.blog-featured-image img,.blog-featured-art{min-height:230px}.blog-featured-copy h2{font-size:2.25rem}.blog-latest{padding-top:62px}.blog-grid{grid-template-columns:1fr}.blog-card-image{height:220px}.blog-section-head{align-items:flex-end}.blog-count{white-space:nowrap}}
+</style>

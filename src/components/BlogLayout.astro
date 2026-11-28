@@ -1,0 +1,72 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+}
+
+const { title, description, canonical, image } = Astro.props;
+const siteUrl = Astro.site ?? Astro.url.origin;
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, siteUrl).toString();
+const imageUrl = image ? new URL(image, siteUrl).toString() : undefined;
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4efe6" />
+    <title>{title} — Kabátek</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kabátek" />
+    <meta property="og:title" content={`${title} — Kabátek`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+  </head>
+  <body>
+    <div class="blog-site">
+      <header class="blog-header">
+        <a class="blog-brand" href="/" aria-label="Kabátek — domů">kabátek<span>.</span></a>
+        <nav class="blog-nav" aria-label="Hlavní navigace">
+          <a href="/#prace">Naše práce</a>
+          <a href="/#jak">Jak pracujeme</a>
+          <a href="/blog" aria-current="page">Blog</a>
+          <a class="blog-nav-cta" href="/#kontakt">Napište nám</a>
+        </nav>
+      </header>
+      <slot />
+      <footer class="blog-footer">
+        <a class="blog-brand" href="/" aria-label="Kabátek — domů">kabátek<span>.</span></a>
+        <p>Digitální nápady, které fungují.</p>
+        <a href="mailto:ahoj@kabatek.cz">ahoj@kabatek.cz</a>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  :root{--blog-bg:#f4efe6;--blog-ink:#14130f;--blog-muted:#6b675c;--blog-accent:#ff5b2e;--blog-card:#fffaf0;--blog-line:#14130f24;color-scheme:light dark}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--blog-bg:#12110e;--blog-ink:#f4efe6;--blog-muted:#a29d90;--blog-card:#1d1b16;--blog-line:#f4efe633}}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--blog-bg);color:var(--blog-ink);font:16px/1.6 "Bricolage Grotesque",system-ui,sans-serif}
+  a{color:inherit}
+  .blog-site{min-height:100vh}
+  .blog-header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:15px clamp(20px,5vw,72px);border-bottom:1px solid var(--blog-line);background:color-mix(in srgb,var(--blog-bg) 89%,transparent);backdrop-filter:blur(14px)}
+  .blog-brand{text-decoration:none;font-size:1.25rem;font-weight:800;letter-spacing:-.06em;white-space:nowrap}.blog-brand span{color:var(--blog-accent)}
+  .blog-nav{display:flex;align-items:center;gap:clamp(12px,2vw,26px);font-size:.9rem;font-weight:600}.blog-nav a:not(.blog-nav-cta){text-decoration:none;color:var(--blog-muted)}.blog-nav a[aria-current="page"],.blog-nav a:hover{color:var(--blog-accent)}
+  .blog-nav-cta{padding:9px 16px;border:1px solid var(--blog-ink);border-radius:99px;text-decoration:none}.blog-nav-cta:hover{background:var(--blog-ink);color:var(--blog-bg)}
+  .blog-footer{display:flex;align-items:center;gap:20px;padding:28px clamp(20px,5vw,72px);border-top:1px solid var(--blog-line);color:var(--blog-muted);font-size:.9rem}.blog-footer p{margin:0}.blog-footer>a:last-child{margin-left:auto;text-decoration:none;color:var(--blog-ink);font-weight:600}
+  .blog-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--blog-accent);font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.blog-kicker::before{content:"";width:22px;height:2px;background:currentColor}
+  .blog-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border:1px solid var(--blog-ink);border-radius:99px;background:var(--blog-ink);color:var(--blog-bg);font-weight:700;text-decoration:none;transition:transform .2s,background .2s}.blog-button:hover{transform:translateY(-2px);background:var(--blog-accent);border-color:var(--blog-accent);color:#fff}
+  .blog-prose{font-size:1.08rem;line-height:1.82;overflow-wrap:anywhere}.blog-prose>*+*{margin-top:1.35em}.blog-prose h2,.blog-prose h3{line-height:1.15;letter-spacing:-.035em;margin-top:2em;margin-bottom:-.35em}.blog-prose h2{font-size:clamp(1.65rem,4vw,2.35rem)}.blog-prose h3{font-size:clamp(1.3rem,3vw,1.7rem)}.blog-prose p{margin:0}.blog-prose a{color:var(--blog-accent);text-decoration-thickness:1px;text-underline-offset:3px}.blog-prose blockquote{margin-left:0;padding:18px 22px;border-left:3px solid var(--blog-accent);background:color-mix(in srgb,var(--blog-accent) 8%,var(--blog-card));font-size:1.2rem;font-weight:600}.blog-prose ul,.blog-prose ol{padding-left:1.5rem}.blog-prose li+li{margin-top:.45rem}.blog-prose img{display:block;width:auto;max-width:100%;height:auto;margin:28px auto;border-radius:18px}.blog-prose hr{border:0;border-top:1px solid var(--blog-line)}.blog-prose pre{overflow:auto;padding:18px;border-radius:14px;background:var(--blog-ink);color:var(--blog-bg);font: .9rem/1.65 ui-monospace,monospace}.blog-prose code{padding:.15em .35em;border-radius:5px;background:color-mix(in srgb,var(--blog-ink) 8%,var(--blog-bg));font-size:.9em}
+  @media(max-width:680px){.blog-header{padding-inline:18px}.blog-nav{gap:12px;font-size:.82rem}.blog-nav a[href="/#prace"],.blog-nav a[href="/#jak"]{display:none}.blog-nav-cta{padding:7px 12px}.blog-footer{flex-wrap:wrap;gap:8px 16px;padding:22px 18px}.blog-footer p{flex-basis:100%}.blog-footer>a:last-child{margin-left:0}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.blog-button{transition:none}}
+</style>

@@ -4,6 +4,7 @@ import { useNebula } from './NebulaProvider';
 import { css } from './styles';
 import { toDataUrl } from '../nebula-cms-core/image';
 import { slugify } from '../nebula-cms-core/utils';
+import { RichTextField } from './RichTextField';
 import type { AuthUser, Entry, Field } from '../nebula-cms-core/types';
 
 const errText = (e: unknown) =>
@@ -192,6 +193,7 @@ function collectionIcon(name: string) {
   if (key.includes('application')) return '▣';
   if (key.includes('pricing')) return '◇';
   if (key.includes('review')) return '♡';
+  if (key.includes('blog')) return '✎';
   if (key.includes('info')) return '◈';
   return '•';
 }
@@ -225,6 +227,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
     pricing: { title: 'Ceník', accent: 'jasně a férově', lead: 'Měňte balíčky, ceny, benefity, štítky doporučení i viditelnost bez zásahu do kódu.' },
     reviews: { title: 'Reference', accent: 'které budují důvěru', lead: 'Upravujte příběhy klientů, jména, firmy a odkazy na případové studie.' },
     contacts: { title: 'Kontakty', accent: 'na dosah', lead: 'Mějte e-mail, telefon, sociální sítě a další kontaktní údaje přehledně na jednom místě.' },
+    blog: { title: 'Blog a aktuality', accent: 'vaše příběhy', lead: 'Pište články s plnohodnotným formátováním, fotografiemi a odkazy. Koncepty zůstávají neveřejné, publikované články se ihned zobrazí na webu.' },
   };
   const copy = sectionCopy[col] ?? { title: collection?.label ?? 'Obsah webu', accent: 'pod kontrolou', lead: 'Upravujte obsah této sekce bezpečně na jednom místě. Změny se ukládají do Supabase.' };
 
@@ -244,14 +247,21 @@ function Workspace({ user }: { user: AuthUser | null }) {
 
   const startNew = () =>
     setDraft({
-      id: crypto.randomUUID(), collection: col, data: {}, status: 'draft', updatedAt: '',
+      id: crypto.randomUUID(), collection: col,
+      data: Object.fromEntries(collection?.fields.filter((field) => field.type === 'date').map((field) => [field.name, new Date().toISOString().slice(0, 10)]) ?? []),
+      status: 'draft', updatedAt: '',
       position: entries.length ? Math.min(...entries.map((e) => e.position ?? 0)) - 1 : 0,
     });
 
   const save = async (e?: Entry) => {
     const target = e ?? draft;
     if (!target || !collection) return;
-    const missing = collection.fields.find((f) => f.required && !String(target.data[f.name] ?? '').trim());
+    const missing = collection.fields.find((f) => {
+      if (!f.required) return false;
+      const value = String(target.data[f.name] ?? '');
+      const normalized = f.type === 'richtext' ? value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').trim() : value.trim();
+      return !normalized;
+    });
     if (missing) return setMsg(`Vyplňte pole „${missing.label ?? missing.name}“.`);
     const firstField = collection.fields[0];
     const auto = firstField && (firstField.type === 'text') ? slugify(String(target.data[firstField.name] ?? '')) : '';
@@ -364,6 +374,8 @@ function Workspace({ user }: { user: AuthUser | null }) {
                   </label>
                   {f.type === 'textarea' ? (
                     <textarea id={'nb-f-' + f.name} value={String(v ?? '')} onChange={(e) => set(f.name, e.target.value)} />
+                  ) : f.type === 'richtext' ? (
+                    <RichTextField id={'nb-f-' + f.name} value={String(v ?? '')} onChange={(value) => set(f.name, value)} onError={setMsg} />
                   ) : f.type === 'image' ? (
                     <ImageField value={String(v ?? '')} onChange={(x) => set(f.name, x)} onError={setMsg} />
                   ) : f.type === 'boolean' ? (

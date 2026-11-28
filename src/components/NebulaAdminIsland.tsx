@@ -41,6 +41,20 @@ const collections: Collection[] = [
     ],
   },
   {
+    name: 'blog',
+    label: 'Blog a aktuality',
+    fields: [
+      { name: 'title', label: 'Nadpis článku', type: 'text', required: true },
+      { name: 'excerpt', label: 'Perex', type: 'textarea', required: true },
+      { name: 'coverImage', label: 'Titulní obrázek', type: 'image' },
+      { name: 'coverImageAlt', label: 'Alternativní popis titulního obrázku', type: 'text' },
+      { name: 'category', label: 'Rubrika', type: 'text' },
+      { name: 'author', label: 'Autor', type: 'text' },
+      { name: 'publishedAt', label: 'Datum publikace', type: 'date' },
+      { name: 'body', label: 'Obsah článku', type: 'richtext', required: true, ai: false },
+    ],
+  },
+  {
     name: 'work',
     label: 'Ukázky naší práce',
     fields: [
