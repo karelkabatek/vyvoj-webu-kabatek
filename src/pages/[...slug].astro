@@ -1,15 +1,21 @@
 ---
+import BlogIndex from '../components/BlogIndex.astro';
 import Sections from '../components/Sections.astro';
 import { getPage } from '../lib/content';
-const slug = '/' + (Astro.params.slug ?? '');
-const data = await getPage(slug);
-if (!data) return Astro.redirect('/404');
-const seo = data.page.seo ?? {};
+const slug = '/' + (Astro.params.slug ?? '').replace(/\/+$/, '');
+const isBlogRoute = slug === '/blog';
+const data = isBlogRoute ? null : await getPage(slug);
+if (!isBlogRoute && !data) return Astro.redirect('/404');
+const seo = data?.page.seo ?? {};
 ---
-<html lang="cs">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{seo.title ?? data.page.title}</title>
-    {seo.description && <meta name="description" content={seo.description} />}
-    {seo.noindex && <meta name="robots" content="noindex" />}</head>
-  <body><Sections sections={data.sections} /></body>
-</html>
+{isBlogRoute ? (
+  <BlogIndex />
+) : (
+  <html lang="cs">
+    <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+      <title>{seo.title ?? data?.page.title ?? ''}</title>
+      {seo.description && <meta name="description" content={seo.description} />}
+      {seo.noindex && <meta name="robots" content="noindex" />}</head>
+    <body><Sections sections={data?.sections ?? []} /></body>
+  </html>
+)}
