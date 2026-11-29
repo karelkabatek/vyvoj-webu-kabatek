@@ -1,0 +1,150 @@
+<script is:inline>
+  (() => {
+    const loadPricing = async () => {
+      try {
+        const config = window.__CMS_SUPABASE__;
+        if (!config?.url || !config?.key) return;
+
+        const query = new URLSearchParams({
+          select: 'slug,data',
+          collection: 'eq.pricing',
+          status: 'eq.published',
+          order: 'position.asc',
+        });
+        const response = await fetch(`${config.url}/rest/v1/nebula_entries?${query}`, {
+          headers: {
+            apikey: config.key,
+            Authorization: `Bearer ${config.key}`,
+          },
+        });
+        if (!response.ok) return;
+
+        const rows = await response.json();
+        const cards = new Map(
+          [...document.querySelectorAll('.pc[data-cms^="pricing:"]')].map((card) => [
+            card.dataset.cms.slice('pricing:'.length),
+            card,
+          ]),
+        );
+
+        const syncOptionalText = (card, data, key, className, anchorSelector) => {
+          if (!Object.prototype.hasOwnProperty.call(data, key)) return;
+          let node = card.querySelector(`.${className}`);
+          const value = String(data[key] ?? '').trim();
+          if (!value) {
+            node?.remove();
+            return;
+          }
+          if (!node) {
+            node = document.createElement('p');
+            node.className = className;
+            card.querySelector(anchorSelector)?.after(node);
+          }
+          node.textContent = value;
+        };
+
+        for (const row of rows) {
+          const card = cards.get(row.slug);
+          if (!card) continue;
+          const data = row.data ?? {};
+
+          if (typeof data.visible === 'boolean') card.hidden = !data.visible;
+          if (typeof data.title === 'string') {
+            const title = card.querySelector('h3');
+            if (title) title.textContent = data.title;
+          }
+          if (Object.prototype.hasOwnProperty.call(data, 'price') || Object.prototype.hasOwnProperty.call(data, 'priceSuffix')) {
+            const price = card.querySelector('.pr');
+            if (price) {
+              const amount = String(data.price ?? '').trim();
+              const suffix = String(data.priceSuffix ?? '').trim();
+              price.textContent = [amount, suffix].filter(Boolean).join(' ');
+            }
+          }
+          syncOptionalText(card, data, 'subtitle', 'pc-subtitle', 'h3');
+          syncOptionalText(card, data, 'description', 'pc-description', '.pr');
+
+          if (Object.prototype.hasOwnProperty.call(data, 'features')) {
+            const list = card.querySelector('ul');
+            const features = Array.isArray(data.features)
+              ? data.features
+              : String(data.features ?? '').split(/\r?\n/);
+            if (list) {
+              list.replaceChildren(...features
+                .map((feature) => String(feature).trim())
+                .filter(Boolean)
+                .map((feature) => {
+                  const item = document.createElement('li');
+                  item.textContent = feature;
+                  return item;
+                }));
+            }
+          }
+
+          const button = card.querySelector('a.btn');
+          if (button && typeof data.buttonLabel === 'string') button.textContent = data.buttonLabel;
+          if (button && typeof data.buttonHref === 'string') {
+            const href = data.buttonHref.trim();
+            if (/^(#|\/(?!\/)|\.\.?\/|https?:\/\/|mailto:|tel:)/i.test(href)) button.href = href;
+          }
+
+          if (typeof data.featured === 'boolean') {
+            card.classList.toggle('hot', data.featured);
+            card.style.background = data.featured ? 'var(--acc)' : 'var(--card)';
+            card.style.color = data.featured ? '#fff' : 'var(--ink)';
+            button?.classList.toggle('o', !data.featured);
+          }
+          if (Object.prototype.hasOwnProperty.call(data, 'badgeLabel')) {
+            let badge = card.querySelector('.tag');
+            const label = String(data.badgeLabel ?? '').trim();
+            if (!label) {
+              badge?.remove();
+            } else {
+              if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'tag';
+                card.prepend(badge);
+              }
+              badge.textContent = label;
+            }
+          }
+        }
+      } catch {
+        // If the CMS is temporarily unavailable, keep the published fallback prices visible.
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadPricing, { once: true });
+    } else {
+      void loadPricing();
+    }
+  })();
+</script>
+
+<style is:global>
+  .pc .pc-subtitle,
+  .pc .pc-description {
+    color: var(--mut);
+  }
+
+  .pc .pc-subtitle {
+    margin: 4px 0 10px;
+    font-weight: 600;
+  }
+
+  .pc .pc-description {
+    margin: -4px 0 16px;
+  }
+
+  @media (max-width: 700px) {
+    .pc .pr {
+      font-size: clamp(1.5rem, 7vw, 2rem);
+    }
+  }
+
+  .pc.hot .pc-subtitle,
+  .pc.hot .pc-description {
+    color: color-mix(in srgb, #fff 78%, transparent);
+  }
+</style>
