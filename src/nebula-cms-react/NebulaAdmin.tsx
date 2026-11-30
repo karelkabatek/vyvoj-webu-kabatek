@@ -222,7 +222,7 @@ function Workspace({ user }: { user: AuthUser | null }) {
     site: { title: 'Základ webu', accent: 'na jednom místě', lead: 'Spravujte značku, úvodní sdělení, hlavní obrázek a výzvy k akci pro celou homepage.' },
     'info-bar': { title: 'Horní lišta', accent: 'vždy aktuální', lead: 'Upravujte oznámení o kapacitě, doplňující sdělení a odkaz, který návštěvníci uvidí jako první.' },
     navigation: { title: 'Navigace', accent: 'bez hledání', lead: 'Řaďte odkazy v menu, měňte jejich cíle a rozhodujte, které položky se na webu zobrazí.' },
-    work: { title: 'Naše práce', accent: 'v nejlepším světle', lead: 'Přidávejte neomezeně projektů, náhledů, popisů, kategorií a odkazů na případové studie.' },
+    work: { title: 'Případové studie', accent: 've dvou náhledech', lead: 'Přidávejte projekty s grafikou pro počítač i telefon, popisem, technologiemi a referencí klienta.' },
     applications: { title: 'Aplikace', accent: 'které rostou s vámi', lead: 'Spravujte vlastní produkty, jejich obrazové náhledy, benefity, popisy a odkazy na detail.' },
     pricing: { title: 'Ceník', accent: 'jasně a férově', lead: 'Měňte balíčky, ceny, benefity, štítky doporučení i viditelnost bez zásahu do kódu.' },
     reviews: { title: 'Reference', accent: 'které budují důvěru', lead: 'Upravujte příběhy klientů, jména, firmy a odkazy na případové studie.' },
