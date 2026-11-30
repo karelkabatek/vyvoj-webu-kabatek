@@ -87,7 +87,7 @@ pre.out{opacity:0;transform:scale(.85);filter:blur(8px)}
 .pd[data-go]::after{content:'Zobrazit produkt →';display:block;margin-top:16px;color:var(--acc);font-weight:600}
 blockquote[data-go]{transition:transform .3s}blockquote[data-go]:hover{transform:translateY(-6px)}blockquote[data-go]::after{content:'Případová studie →';display:block;margin-top:14px;color:var(--acc);font-weight:600}
 #detail{padding:130px 5vw 80px;min-height:90vh}.bk{display:inline-block;margin-bottom:24px;text-decoration:none;font-weight:600;color:var(--acc)}
-#detail .product-layout{width:min(100%,1280px);margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,88px);align-items:start}#detail .product-layout section{padding:0}.product-intro,.product-workflow{min-width:0}.product-workflow h2{margin:0 0 18px}.product-showcase .cms-demo{margin:0}.product-editor,.product-connections{grid-column:1/-1}.product-editor h2,.product-connections h2{margin-top:20px}
+#detail .product-layout{width:min(100%,1280px);margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,88px);align-items:start}#detail .product-layout section{padding:0}.product-intro,.product-workflow{min-width:0}.product-intro.taxee-intro{grid-column:1/-1}.product-workflow h2{margin:0 0 18px}.product-showcase .cms-demo{margin:0}.product-editor,.product-connections{grid-column:1/-1}.product-editor h2,.product-connections h2{margin-top:20px}
 .dh{font-size:clamp(3rem,7vw,6.5rem);margin-bottom:12px}.dm{display:grid;gap:16px;margin:24px 0 20px}@media(min-width:800px){.dm{grid-template-columns:.8fr 1.2fr}}.cms-demo{margin:28px 0 36px}.cms-demo h3{margin:0 0 6px}.cms-demo .hint{margin:0 0 14px}.cms-demo-frame{display:block;width:100%;aspect-ratio:16/10;border:1.5px solid var(--ln);border-radius:22px;background:#0a0907;overflow:hidden}@media(max-width:640px){.cms-demo-frame{aspect-ratio:4/5.3}}@media(max-width:850px){#detail .product-layout{grid-template-columns:minmax(0,1fr);gap:16px}.product-connections{grid-column:auto}.dh{font-size:clamp(3rem,10vw,6rem)}}
 .dc,.dv{background:var(--card);border:1.5px solid var(--ln);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}.dv{min-height:270px}
 select{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink)}
@@ -1060,8 +1060,11 @@ const dtl=k=>{
  n=sum=0;inv_=[];const p=PR[k];
  const workflow=k==='cms'
   ? `<section class='product-workflow product-showcase'>${CMS_DEMO}</section><section class='product-editor'><h2>Jak to funguje</h2>${DM[k]}</section>`
-  : `<section class='product-workflow' aria-labelledby='workflow-title'><h2 id='workflow-title'>Jak to funguje</h2>${DM[k]}</section>`;
- return `<div class='product-layout'><header class='product-intro'><a class='bk' href='#produkty'>← Všechny produkty</a><p class='eyebrow'>${p.t}</p><h1 class='dh'>${p.n}</h1><p class='sub'>${p.d}</p><a class='btn' href='#kontakt'>Chci ${p.n}</a></header>${workflow}<section class='product-connections'><h2>Propojeno s ostatními</h2>${net(k)}</section></div>`;
+  : k==='taxee'
+   ? `<section class='product-editor'><h2 id='workflow-title'>Jak to funguje</h2>${DM[k]}</section>`
+   : `<section class='product-workflow' aria-labelledby='workflow-title'><h2 id='workflow-title'>Jak to funguje</h2>${DM[k]}</section>`;
+ const introClass=k==='taxee'?'product-intro taxee-intro':'product-intro';
+ return `<div class='product-layout'><header class='${introClass}'><a class='bk' href='#produkty'>← Všechny produkty</a><p class='eyebrow'>${p.t}</p><h1 class='dh'>${p.n}</h1><p class='sub'>${p.d}</p><a class='btn' href='#kontakt'>Chci ${p.n}</a></header>${workflow}<section class='product-connections'><h2>Propojeno s ostatními</h2>${net(k)}</section></div>`;
 };
 function show(k){const c=PR[k],h=$('#home'),d=$('#detail');if(c){if(k===cur)return;cur=k;h.hidden=true;d.hidden=false;document.body.classList.remove('lock');d.innerHTML=dtl(k);scrollTo(0,0);if(k==='taxee')initTx()}else{cur='';document.body.classList.remove('lock');h.hidden=false;d.hidden=true;const e=k&&document.getElementById(k);if(e)e.scrollIntoView()}}
 const go=k=>{try{location.hash=k}catch(e){}show(k)};
