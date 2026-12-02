@@ -43,18 +43,15 @@ section{position:relative;padding:110px 5vw 90px}
 @media(min-width:900px){.hero{grid-template-columns:1.1fr .9fr}}
 .hero h1{font-size:clamp(2.6rem,7vw,5.6rem);margin-bottom:20px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.refs{margin:0;background:#17160f;color:#e9e4d6;border-radius:18px;box-shadow:0 30px 70px -20px #0006;overflow:hidden}
+.refs{margin:0;background:#17160f;color:#e9e4d6;border-radius:18px;box-shadow:0 30px 70px -20px #0006;overflow:hidden;perspective:1200px}
 .refs-bar{display:flex;gap:7px;align-items:center;padding:12px 16px;background:#24221a;font:12px ui-monospace,Menlo,monospace;color:#8c8776}
 .refs-bar b{width:11px;height:11px;border-radius:50%;background:#ff5f57}.refs-bar b:nth-child(2){background:#febc2e}.refs-bar b:nth-child(3){background:#28c840;margin-right:8px}
 .refs-stage{position:relative;aspect-ratio:16/10;background:#0c0b08}
-.ref{position:absolute;inset:0;margin:0;opacity:0;animation:refShow 16s infinite}
-.ref:nth-child(2){animation-delay:4s}.ref:nth-child(3){animation-delay:8s}.ref:nth-child(4){animation-delay:12s}
+.ref{position:absolute;inset:0;margin:0;opacity:0}.ref.is-active{opacity:1}
 .ref img{width:100%;height:100%;object-fit:cover;object-position:top}
 .ref figcaption{position:absolute;inset:auto 0 0;padding:40px 20px 16px;background:linear-gradient(transparent,#000c);font-weight:700;font-size:1rem}
 .ref figcaption small{display:block;font-size:.75rem;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
 @keyframes ln{to{opacity:1;transform:none}}
-@keyframes refShow{0%{opacity:0}3%,22%{opacity:1}25%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.ref{animation:none}.ref:first-child{opacity:1}}
 /* phones */
 .track{display:flex;gap:30px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-end;padding:30px 5vw 40px;margin:30px -5vw 0;scrollbar-width:none;cursor:grab}
 .track::-webkit-scrollbar{display:none}
@@ -205,7 +202,7 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
  </div>
  <div class="rv"><figure class="refs" aria-label="Ukázky naší práce"><div class="refs-bar"><b></b><b></b><b></b>ukázky naší práce</div>
   <div class="refs-stage">
-   <figure class="ref"><img src="/images/reference/prokno.png" alt="Web PROkno: servis oken a dveří na Vysočině" width="1920" height="1080"><figcaption><small>Web</small>PROkno</figcaption></figure>
+   <figure class="ref is-active"><img src="/images/reference/prokno.png" alt="Web PROkno: servis oken a dveří na Vysočině" width="1920" height="1080"><figcaption><small>Web</small>PROkno</figcaption></figure>
    <figure class="ref"><img src="/images/reference/autofolie-vysocina.png" alt="Web Autofólie Vysočina: péče o vozidla a fólie" width="1920" height="1080" loading="lazy"><figcaption><small>Web</small>Autofólie Vysočina</figcaption></figure>
    <figure class="ref"><img src="/images/reference/taxee.png" alt="Webová aplikace Taxee: přehled firmy" width="1920" height="1080" loading="lazy"><figcaption><small>Webová aplikace</small>Taxee</figcaption></figure>
    <figure class="ref"><img src="/images/reference/edith.png" alt="Webová aplikace Edith: denní přehled" width="1920" height="1080" loading="lazy"><figcaption><small>Webová aplikace</small>Edith</figcaption></figure>
@@ -975,6 +972,13 @@ $$('.rv,section').forEach(e=>io.observe(e));
  const end=()=>{if(x0===null)return;st.classList.remove('drag');if(Math.abs(dx)>50)set(i+(dx<0?1:-1));x0=null;dx=0;px(0);sp(0)};
  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('pointerleave',()=>{if(x0===null)px(0)});
 })();
+/* reference panel */
+(()=>{const st=$('.refs-stage'),ss=$$('.ref',st);if(ss.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let cur=0;
+ setInterval(async()=>{if(document.hidden)return;const nx=(cur+1)%ss.length,img=$('img',ss[nx]);img.loading='eager';await img.decode().catch(()=>{});
+  const out=st.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}],{duration:500,easing:'ease-in',fill:'forwards'});
+  await out.finished;ss[cur].classList.remove('is-active');ss[nx].classList.add('is-active');cur=nx;
+  st.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}],{duration:500,easing:'ease-out'});out.cancel()},5000)})();
 /* falling requests */
 const B=$('#board'),T=[[0,1,'Audit klíčových slov'],[1,2,'Newsletter šablona'],[2,1,'Správa obsahu'],[0,3,'Schema a meta data'],[1,1,'Uvítací sekvence'],[2,3,'Import produktů'],[0,2,'Rychlost načítání'],[1,3,'Segmentace'],[2,2,'Role a oprávnění']];
 let cards=[],timers=[],sorted=false;
