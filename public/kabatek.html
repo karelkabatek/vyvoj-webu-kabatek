@@ -973,7 +973,7 @@ $$('.rv,section').forEach(e=>io.observe(e));
  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('pointerleave',()=>{if(x0===null)px(0)});
 })();
 /* reference panel: slides come from the work_samples table; the static markup is the fallback */
-(()=>{const st=$('.refs-stage');
+(()=>{const frame=$('.refs'),st=$('.refs-stage');
  const OUT=[{transform:'perspective(1200px) rotateY(0deg)'},{transform:'perspective(1200px) rotateY(90deg)'}];
  const IN=[{transform:'perspective(1200px) rotateY(-90deg)'},{transform:'perspective(1200px) rotateY(0deg)'}];
  const makeSlide=(s,active)=>{const f=document.createElement('figure'),img=document.createElement('img'),c=document.createElement('figcaption'),k=document.createElement('small');f.className='ref'+(active?' is-active':'');img.src=s.image_url;img.alt=s.alt_text;img.width=1920;img.height=1080;k.textContent=s.category;c.append(k,s.title);f.append(img,c);return f};
@@ -981,9 +981,9 @@ $$('.rv,section').forEach(e=>io.observe(e));
  const rotate=(ss)=>{if(ss.length<2)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let cur=0;
   setInterval(async()=>{if(document.hidden)return;const nx=(cur+1)%ss.length,img=$('img',ss[nx]);
    if(reduce){ss[cur].classList.remove('is-active');ss[nx].classList.add('is-active');cur=nx;return}
-   const ready=img.decode().catch(()=>{});const out=st.animate(OUT,{duration:500,easing:'ease-in',fill:'forwards'});
+   const ready=img.decode().catch(()=>{});const out=frame.animate(OUT,{duration:500,easing:'ease-in',fill:'forwards'});
    await Promise.all([out.finished,ready]);ss[cur].classList.remove('is-active');ss[nx].classList.add('is-active');cur=nx;
-   st.animate(IN,{duration:500,easing:'ease-out'});out.cancel()},5000)};
+   frame.animate(IN,{duration:500,easing:'ease-out'});out.cancel()},5000)};
  const start=async()=>{const rows=await fetchSamples();if(rows)st.replaceChildren(...rows.map((s,i)=>makeSlide(s,i===0)));rotate($$('.ref',st))};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
 })();
