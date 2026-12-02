@@ -203,9 +203,9 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
  <div class="rv"><figure class="refs" aria-label="Ukázky naší práce"><div class="refs-bar"><b></b><b></b><b></b>ukázky naší práce</div>
   <div class="refs-stage">
    <figure class="ref is-active"><img src="/images/reference/prokno.webp" alt="Web PROkno: servis oken a dveří na Vysočině" width="960" height="540"><figcaption><small>Web</small>PROkno</figcaption></figure>
-   <figure class="ref"><img src="/images/reference/autofolie-vysocina.webp" alt="Web Autofólie Vysočina: péče o vozidla a fólie" width="960" height="540" loading="lazy"><figcaption><small>Web</small>Autofólie Vysočina</figcaption></figure>
-   <figure class="ref"><img src="/images/reference/taxee.webp" alt="Webová aplikace Taxee: přehled firmy" width="960" height="540" loading="lazy"><figcaption><small>Webová aplikace</small>Taxee</figcaption></figure>
-   <figure class="ref"><img src="/images/reference/edith.webp" alt="Webová aplikace Edith: denní přehled" width="960" height="540" loading="lazy"><figcaption><small>Webová aplikace</small>Edith</figcaption></figure>
+   <figure class="ref"><img src="/images/reference/autofolie-vysocina.webp" alt="Web Autofólie Vysočina: péče o vozidla a fólie" width="960" height="540"><figcaption><small>Web</small>Autofólie Vysočina</figcaption></figure>
+   <figure class="ref"><img src="/images/reference/taxee.webp" alt="Webová aplikace Taxee: přehled firmy" width="960" height="540"><figcaption><small>Webová aplikace</small>Taxee</figcaption></figure>
+   <figure class="ref"><img src="/images/reference/edith.webp" alt="Webová aplikace Edith: denní přehled" width="960" height="540"><figcaption><small>Webová aplikace</small>Edith</figcaption></figure>
   </div></figure>
   </div>
 </section>
@@ -981,7 +981,7 @@ $$('.rv,section').forEach(e=>io.observe(e));
  const rotate=(ss)=>{if(ss.length<2)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let cur=0;
   setInterval(async()=>{if(document.hidden)return;const nx=(cur+1)%ss.length,img=$('img',ss[nx]);
    if(reduce){ss[cur].classList.remove('is-active');ss[nx].classList.add('is-active');cur=nx;return}
-   const ready=img.decode().catch(()=>{});const out=frame.animate(OUT,{duration:500,easing:'ease-in',fill:'forwards'});
+   const ready=Promise.race([img.decode().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);const out=frame.animate(OUT,{duration:500,easing:'ease-in',fill:'forwards'});
    await Promise.all([out.finished,ready]);ss[cur].classList.remove('is-active');ss[nx].classList.add('is-active');cur=nx;
    frame.animate(IN,{duration:500,easing:'ease-out'});out.cancel()},5000)};
  const start=async()=>{const rows=await fetchSamples();if(rows)st.replaceChildren(...rows.map((s,i)=>makeSlide(s,i===0)));rotate($$('.ref',st))};
@@ -1088,7 +1088,7 @@ l.innerHTML=`<div class=stp>Edith: faktura ${f.id} je po splatnosti</div><div cl
 s.insertAdjacentHTML('beforeend',`<div class=stp style='animation-delay:1.9s'>☐ Zkontrolovat platbu od ${f.c} (${f.id}) do pátku</div>`)}
 function snd(b){b.textContent='Odesláno ✓';b.disabled=true}
 function ed(i){const v=$('#ev');if(i){v.innerHTML=AI+EM[i][2].map((s,j)=>`<div class=stp style='animation-delay:${j*.6}s'>${s}</div>`).join('');return}
-v.innerHTML=AI+`<div class='mail'><small>Nový e-mail · Tomáš K.</small><b>Schůzka ve středu?</b>Dobrý den, mohli bychom se sejít ve středu 4. 11. ve 14:00?</div><div class='cal'><small>Středa 4. 11. · váš kalendář</small><div class='slot ex'>13:30–15:00 Workshop Fitly</div><div class='slot nw'>14:00 Tomáš K.</div></div><div class=stp style='animation-delay:1.9s'>Kolize: ve 14:00 už máte workshop Fitly</div><div class=stp style='animation-delay:2.6s'>Volné termíny: čtvrtek 10:00 a pátek 9:00</div><div class='stp dr' style='animation-delay:3.3s'><span class='bdg'>AI návrh</span> <b>Odpověď připravila Edith</b><br>Dobrý den, v tento den bohužel nemohu. Mohu čtvrtek 5. 11. v 10:00 nebo pátek 6. 11. v 9:00. Vyhovuje vám některý z termínů?<br><small class='hint'>Vygenerováno AI, čeká na vaše schválení</small><br><button class='btn' onclick='snd(this)'>Schválit a odeslat</button></div>`}
+v.innerHTML=AI+`<div class='mail'><small>Nový e-mail · Tomáš K.</small><b>Schůzka ve středu?</b>Dobrý den, mohli bychom se sejít ve středu 4. 11. ve 14:00?</div><div class='cal'><small>Středa 4. 11. · váš kalend��ř</small><div class='slot ex'>13:30–15:00 Workshop Fitly</div><div class='slot nw'>14:00 Tomáš K.</div></div><div class=stp style='animation-delay:1.9s'>Kolize: ve 14:00 už máte workshop Fitly</div><div class=stp style='animation-delay:2.6s'>Volné termíny: čtvrtek 10:00 a pátek 9:00</div><div class='stp dr' style='animation-delay:3.3s'><span class='bdg'>AI návrh</span> <b>Odpověď připravila Edith</b><br>Dobrý den, v tento den bohužel nemohu. Mohu čtvrtek 5. 11. v 10:00 nebo pátek 6. 11. v 9:00. Vyhovuje vám některý z termínů?<br><small class='hint'>Vygenerováno AI, čeká na vaše schválení</small><br><button class='btn' onclick='snd(this)'>Schválit a odeslat</button></div>`}
 let n=0,sum=0,cur='';
 function cb(t){const v=$('#cv'),h=$('.hint',v);if(h)h.remove();v.insertAdjacentHTML('beforeend',{h:'<h3 contenteditable>Nový nadpis</h3>',i:'<div class=img></div>',t:'<p contenteditable>Sem napište text stránky.</p>',p:'<p class=stp>Publikováno. Web je aktualizovaný.</p>'}[t])}
 function inv(){const g=(+$('#am').value||0)*(1+$('#vt').value/100);n++;sum+=g;$('#tb').insertAdjacentHTML('beforeend',`<tr class=ap><td>FA-2026-${String(n).padStart(3,'0')}</td><td>${Math.round(g).toLocaleString('cs-CZ')} Kč</td><td>odesláno ✓</td></tr>`);$('#tt').textContent='Celkem: '+Math.round(sum).toLocaleString('cs-CZ')+' Kč'}
