@@ -43,19 +43,18 @@ section{position:relative;padding:110px 5vw 90px}
 @media(min-width:900px){.hero{grid-template-columns:1.1fr .9fr}}
 .hero h1{font-size:clamp(2.6rem,7vw,5.6rem);margin-bottom:20px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.win{background:#17160f;color:#e9e4d6;border-radius:18px;box-shadow:0 30px 70px -20px #0006;overflow:hidden;position:relative;height:340px;transform:rotate(1.5deg)}
-.bar{display:flex;gap:7px;align-items:center;padding:12px 16px;background:#24221a;font:12px monospace;color:#8c8776}
-.bar b{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bar b:nth-child(2){background:#febc2e}.bar b:nth-child(3){background:#28c840;margin-right:8px}
-pre{font:13.5px/1.9 ui-monospace,Menlo,monospace;padding:20px;transition:all .7s;white-space:pre-wrap}
-pre span{display:block;opacity:0;transform:translateX(-10px);animation:ln .5s forwards}
+.refs{margin:0;background:#17160f;color:#e9e4d6;border-radius:18px;box-shadow:0 30px 70px -20px #0006;overflow:hidden}
+.refs-bar{display:flex;gap:7px;align-items:center;padding:12px 16px;background:#24221a;font:12px ui-monospace,Menlo,monospace;color:#8c8776}
+.refs-bar b{width:11px;height:11px;border-radius:50%;background:#ff5f57}.refs-bar b:nth-child(2){background:#febc2e}.refs-bar b:nth-child(3){background:#28c840;margin-right:8px}
+.refs-stage{position:relative;aspect-ratio:16/10;background:#0c0b08}
+.ref{position:absolute;inset:0;margin:0;opacity:0;animation:refShow 16s infinite}
+.ref:nth-child(2){animation-delay:4s}.ref:nth-child(3){animation-delay:8s}.ref:nth-child(4){animation-delay:12s}
+.ref img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ref figcaption{position:absolute;inset:auto 0 0;padding:40px 20px 16px;background:linear-gradient(transparent,#000c);font-weight:700;font-size:1rem}
+.ref figcaption small{display:block;font-size:.75rem;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
 @keyframes ln{to{opacity:1;transform:none}}
-pre i{color:#ff7a52;font-style:normal}pre s{color:#9fd67a;text-decoration:none}pre f{color:#7cc4ff}pre c{color:#6d6a5c}
-pre.out{opacity:0;transform:scale(.85);filter:blur(8px)}
-.ico{position:absolute;inset:44px 0 0;display:grid;place-items:center;text-align:center;opacity:0;transform:scale(.6);transition:all .6s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
-.ico.on{opacity:1;transform:none}
-.ico div{width:130px;height:130px;border-radius:34px;background:var(--acc);display:grid;place-items:center;color:#fff;margin:0 auto 14px;box-shadow:0 0 0 12px #ff5b2e33,0 0 0 26px #ff5b2e1a}
-.ico svg{width:70px;height:70px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ico p{font-weight:800;font-size:1.3rem}
+@keyframes refShow{0%{opacity:0}3%,22%{opacity:1}25%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ref{animation:none}.ref:first-child{opacity:1}}
 /* phones */
 .track{display:flex;gap:30px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-end;padding:30px 5vw 40px;margin:30px -5vw 0;scrollbar-width:none;cursor:grab}
 .track::-webkit-scrollbar{display:none}
@@ -204,8 +203,14 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
   <p class="sub">Design, vývoj i růst pod jednou střechou. Od prvního nápadu až po provoz a měření výsledků.</p>
   <div class="cta"><a class="btn" href="#kontakt">Chci nabídku</a><a class="btn o" href="#prace">Naše práce</a></div>
  </div>
- <div class="rv"><div class="win"><div class="bar"><b></b><b></b><b></b>kabatek.config.ts</div><pre id="code"></pre>
-  <div class="ico" id="ico"><div id="icoS"></div><p id="icoT"></p></div></div></div>
+ <div class="rv"><figure class="refs" aria-label="Ukázky naší práce"><div class="refs-bar"><b></b><b></b><b></b>ukázky naší práce</div>
+  <div class="refs-stage">
+   <figure class="ref"><img src="/images/reference/prokno.png" alt="Web PROkno: servis oken a dveří na Vysočině" width="1920" height="1080"><figcaption><small>Web</small>PROkno</figcaption></figure>
+   <figure class="ref"><img src="/images/reference/autofolie-vysocina.png" alt="Web Autofólie Vysočina: péče o vozidla a fólie" width="1920" height="1080" loading="lazy"><figcaption><small>Web</small>Autofólie Vysočina</figcaption></figure>
+   <figure class="ref"><img src="/images/reference/taxee.png" alt="Webová aplikace Taxee: přehled firmy" width="1920" height="1080" loading="lazy"><figcaption><small>Webová aplikace</small>Taxee</figcaption></figure>
+   <figure class="ref"><img src="/images/reference/edith.png" alt="Webová aplikace Edith: denní přehled" width="1920" height="1080" loading="lazy"><figcaption><small>Webová aplikace</small>Edith</figcaption></figure>
+  </div></figure>
+  </div>
 </section>
 
 <section class="dark" id="prace"><div class="t" data-c="--bg"><i></i></div>
@@ -956,15 +961,6 @@ $$('.t').forEach(t=>{const i=$('i',t),n=26,p=['0 0','100% 0'];for(let k=n;k>=0;k
  i.style.clipPath='polygon('+p.join(',')+')';i.style.setProperty('--c','var('+t.dataset.c+')')});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');$$('.t',e.target).forEach(t=>t.classList.add('go'));if(e.target.id==='jak')drop();io.unobserve(e.target)}}),{threshold:.15});
 $$('.rv,section').forEach(e=>io.observe(e));
-/* hero */
-const L=['<i>import</i> { tym } <i>from</i> <s>"kabatek"</s>;','<i>const</i> brief = <i>await</i> tym.<f>poslouchej</f>();','<i>const</i> vize = <f>navrhni</f>(brief)','  .<f>animace</f>().<f>seo</f>().<f>cms</f>();','<f>spust</f>(vize); <c>// ✓ online</c>'];
-const IC=[['Web','<svg viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="44" rx="6"/><path d="M6 22h52M14 16h.1M20 16h.1M16 32h20M16 40h32M44 30l8 8"/></svg>'],
-['Webová aplikace','<svg viewBox="0 0 64 64"><rect x="8" y="8" width="20" height="20" rx="4"/><rect x="36" y="8" width="20" height="20" rx="4"/><rect x="8" y="36" width="20" height="20" rx="4"/><path d="M36 46h20M46 36v20"/></svg>'],
-['Marketing','<svg viewBox="0 0 64 64"><path d="M10 26v12h10l22 12V14L20 26z"/><path d="M52 24c4 4 4 12 0 16M22 38l4 14h6l-3-12"/></svg>']];
-const code=$('#code'),ico=$('#ico');let k=0;
-function cycle(){code.innerHTML=L.map((l,i)=>`<span style="animation-delay:${i*.35}s">${l}</span>`).join('');code.classList.remove('out');ico.classList.remove('on');
- setTimeout(()=>{code.classList.add('out');$('#icoS').innerHTML=IC[k%3][1];$('#icoT').textContent=IC[k%3][0];ico.classList.add('on');k++},3300);setTimeout(cycle,5800)}
-cycle();
 /* showcase */
 (()=>{const st=$('#stage'),ws=$$('.wn[data-p]',st),bs=$$('#pill button');let i=0,x0=null,dx=0;
  const set=n=>{i=(n+3)%3;ws.forEach(w=>w.classList.toggle('on',+w.dataset.p===i));bs.forEach(b=>b.classList.toggle('on',+b.dataset.i===i))};
