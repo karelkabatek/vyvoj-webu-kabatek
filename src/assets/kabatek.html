@@ -83,6 +83,24 @@ section{position:relative;padding:110px 5vw 90px}
 section,.foot,#detail,nav{padding-left:max(5vw,calc((100% - 1280px)/2));padding-right:max(5vw,calc((100% - 1280px)/2))}
 .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .pc .pr{font-size:clamp(1.7rem,3.4vw,2.3rem)}.pc.hot li::before{color:#fff}
+.work-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin-top:40px}
+.work-item{margin:0;border-radius:18px;overflow:hidden;background:#17160f;border:1px solid #f4efe61f}
+.work-item img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.work-item figcaption{padding:14px 16px;font-weight:800;color:#f4efe6;font-size:1.1rem}
+.work-item small{display:block;color:var(--acc);text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;margin-bottom:4px}
+.pd{background:var(--card);border:1.5px solid var(--ln);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px;transition:transform .3s}
+.pd h3{font-size:1.5rem;margin:0}.pd p{margin:0;color:var(--mut);line-height:1.5}
+.pd .pt{color:var(--acc);font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.mk{position:relative;height:160px;border-radius:16px;background:var(--bg);border:1.5px solid var(--ln);overflow:hidden;margin-bottom:12px;display:flex;align-items:flex-end;gap:10px;padding:14px}
+.mk.m1 i{flex:0 0 34%;height:100%;border-radius:10px;background:var(--acc)}
+.mk.m1 div{flex:1;display:grid;gap:10px;align-content:center;height:100%}
+.mk.m1 b{display:block;height:12px;border-radius:6px;background:var(--ln)}
+.mk.m2 b{flex:1;height:var(--h);border-radius:8px 8px 0 0;background:var(--acc);transform-origin:bottom;animation:bar 2.4s ease-in-out var(--d) infinite alternate}
+.mk.m3{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.mk.m3 u{text-decoration:none;font-size:.85rem;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:6px 12px}
+@keyframes bar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.mk.m2 b{animation:none}}
+.foot #pc{display:block;width:100%;max-width:960px;height:auto;aspect-ratio:4/1;margin:0 auto 28px}
 .mb{display:none;background:none;border:1.5px solid var(--ink);color:var(--ink);width:46px;height:46px;border-radius:50%;font-size:1.1rem;cursor:pointer}
 .mm{position:fixed;inset:0;z-index:49;display:flex;visibility:hidden;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:calc(env(safe-area-inset-top,0px) + 92px) 8vw calc(env(safe-area-inset-bottom,0px) + 32px);background:var(--bg);clip-path:circle(0 at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:.8;transition:clip-path .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s linear .65s}.mm.on{visibility:visible;pointer-events:auto;clip-path:circle(150% at calc(100% - 28px) calc(env(safe-area-inset-top,0px) + 56px));opacity:1;transition-delay:0s}.mm a{text-decoration:none;font-weight:800;font-size:clamp(2rem,9vw,4.8rem);line-height:1;letter-spacing:-.055em;padding:8px 0;border:0;transition:color .2s,transform .3s}.mm a:hover,.mm a:focus-visible{color:var(--acc);transform:translateX(8px)}
 @media(max-width:700px){.mb{display:block}.mm.on{display:flex}nav div{gap:10px}section{padding-top:84px;padding-bottom:64px}.hero{padding-top:110px;min-height:auto}}
@@ -157,7 +175,7 @@ input,textarea{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px so
  <p class="eyebrow">Ukázky naší práce</p>
  <h2>Co jsme <span class="ci">postavili<svg viewBox="0 0 200 60" preserveAspectRatio="none"><path pathLength="1" d="M20 38C8 14 80 2 150 6c50 4 52 36 6 46C100 62 14 54 12 30"/></svg></span></h2>
  <p class="sub">Nové ukázky práce doplníme.</p>
- <div class="stage" id="stage" aria-live="polite"></div>
+ <div class="work-grid" id="stage"></div>
 </section>
 
 <section id="jak"><div class="t" data-c="--wk"><i></i></div>
@@ -895,7 +913,9 @@ $$('.rv,section').forEach(e=>io.observe(e));
    const ready=Promise.race([img.decode().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);const out=frame.animate(OUT,{duration:500,easing:'ease-in',fill:'forwards'});
    await Promise.all([out.finished,ready]);ss[cur].classList.remove('is-active');ss[nx].classList.add('is-active');cur=nx;
    frame.animate(IN,{duration:500,easing:'ease-out'});out.cancel()},5000)};
- const start=async()=>{const rows=await fetchSamples();if(rows)st.replaceChildren(...rows.map((s,i)=>makeSlide(s,i===0)));rotate($$('.ref',st))};
+ const staticSamples=()=>$$('.ref',st).map(f=>{const img=$('img',f),small=$('small',f),category=small?.textContent??'';return{image_url:img.getAttribute('src'),alt_text:img.alt,category,title:$('figcaption',f).textContent.replace(category,'').trim()}});
+ const renderWorkGrid=(rows)=>{$('#stage').replaceChildren(...rows.map(s=>{const f=document.createElement('figure'),img=document.createElement('img'),c=document.createElement('figcaption'),k=document.createElement('small');f.className='work-item';img.src=s.image_url;img.alt=s.alt_text;img.width=960;img.height=600;img.loading='lazy';img.decoding='async';k.textContent=s.category;c.append(k,s.title);f.append(img,c);return f}))};
+ const start=async()=>{const fallback=staticSamples();const rows=await fetchSamples();if(rows)st.replaceChildren(...rows.map((s,i)=>makeSlide(s,i===0)));rotate($$('.ref',st));renderWorkGrid(rows??fallback)};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
 })();
 /* falling requests */
